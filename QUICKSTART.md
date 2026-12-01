@@ -172,14 +172,17 @@ $Owner  = '{{OWNER}}'
 $Role   = '{{ROLE}}'
 $AITool = '{{AITOOL}}'
 
-# 安全检查 1：目标目录必须不存在
+# ---------- 安全检查 1：目标目录必须不存在 ----------
 if (Test-Path -LiteralPath $Vault) {
     Write-Host ""
     Write-Host "  [中止] 这个目录已经存在：" -ForegroundColor Red
     Write-Host "         $Vault" -ForegroundColor Yellow
     Write-Host ""
     Write-Host "  本脚本只往【尚不存在的新目录】里写。" -ForegroundColor Yellow
-    Write-Host "  请换一个还没建的路径，例如：D:\家庭共享库-20261202" -ForegroundColor Cyan
+    Write-Host "  往已存在的目录里跑，可能覆盖你的 Obsidian 配置。" -ForegroundColor Yellow
+    Write-Host ""
+    Write-Host "  请换一个还没建的路径，例如：" -ForegroundColor Cyan
+    Write-Host "    D:\家庭共享库-20261202" -ForegroundColor Cyan
     Write-Host ""
     exit 1
 }
@@ -208,12 +211,15 @@ $dirs = @(
 )
 New-Item -ItemType Directory -Force -Path $Vault | Out-Null
 foreach ($d in $dirs) { New-Item -ItemType Directory -Force -Path (Join-Path $Vault $d) | Out-Null }
-Write-Host "[1/4] 骨架已建（$($dirs.Count) 个目录）" -ForegroundColor Green
+Write-Host "[1/5] 骨架已建（$($dirs.Count) 个目录）" -ForegroundColor Green
 
 # ---------- 2. 预配置 Obsidian ----------
 $obs = Join-Path $Vault '.obsidian'
 if (Test-Path -LiteralPath $obs) {
-    Write-Host "  [中止] 检测到已有 .obsidian 目录，覆盖会丢失配置" -ForegroundColor Red
+    Write-Host ""
+    Write-Host "  [中止] 检测到已有 .obsidian 目录" -ForegroundColor Red
+    Write-Host "         覆盖它会丢失你已配好的附件目录、链接格式、插件开关。" -ForegroundColor Yellow
+    Write-Host ""
     exit 1
 }
 New-Item -ItemType Directory -Force -Path $obs | Out-Null
@@ -239,39 +245,58 @@ $tplCfg = [ordered]@{ folder = '07-系统/03-模板' } | ConvertTo-Json
 $corePath = Join-Path $obs 'core-plugins.json'
 Assert-NewFile $corePath
 $coreCfg = [ordered]@{
-  'file-explorer'=$true; 'global-search'=$true; 'switcher'=$true; 'graph'=$true
-  'backlink'=$true; 'outgoing-link'=$true; 'tag-pane'=$true; 'properties'=$true
-  'page-preview'=$true; 'templates'=$true; 'command-palette'=$true; 'outline'=$true
-  'word-count'=$true; 'file-recovery'=$true
+  'file-explorer'   = $true
+  'global-search'   = $true
+  'switcher'        = $true
+  'graph'           = $true
+  'backlink'        = $true
+  'outgoing-link'   = $true
+  'tag-pane'        = $true
+  'properties'      = $true
+  'page-preview'    = $true
+  'templates'       = $true
+  'command-palette' = $true
+  'outline'         = $true
+  'word-count'      = $true
+  'file-recovery'   = $true
 } | ConvertTo-Json
 [System.IO.File]::WriteAllText($corePath, $coreCfg, $utf8NoBom)
-Write-Host "[1/4] Obsidian 配置已预置" -ForegroundColor Green
 
-# ---------- 3. 只读扫描 ----------
+Write-Host "[2/5] Obsidian 配置已预置（打开即用，不用点设置）" -ForegroundColor Green
+
+# ---------- 3. 只读扫描一级目录 ----------
 $rows = @()
 $skipped = 0
 foreach ($drv in $Drives) {
   $root = "${drv}:\"
   if (-not (Test-Path $root)) { Write-Host "  跳过 ${drv}:（不存在）"; continue }
+
   $subs = @(Get-ChildItem $root -Directory -Force -Attributes !ReparsePoint -ErrorAction SilentlyContinue |
             Where-Object { $_.Name -notin @('$RECYCLE.BIN','System Volume Information','$Recycle.Bin','Recovery') })
   Write-Host "  扫描 ${drv}: 盘，$($subs.Count) 个一级目录..." -NoNewline
+  $drvStart = Get-Date
+
   foreach ($item in $subs) {
     $bytes = 0
     try {
       $bytes = (Get-ChildItem $item.FullName -Recurse -File -Force -Attributes !ReparsePoint -ErrorAction SilentlyContinue |
                 Measure-Object Length -Sum).Sum
       if (-not $bytes) { $bytes = 0 }
-    } catch { $skipped++ }
+    } catch {
+      $skipped++
+    }
     $rows += [pscustomobject]@{
-      盘符=$drv; 目录=$item.Name
-      GB=[math]::Round($bytes/1GB,2)
-      改于=$item.LastWriteTime.ToString('yyyy-MM-dd')
+      盘符 = $drv
+      目录 = $item.Name
+      GB   = [math]::Round($bytes / 1GB, 2)
+      改于 = $item.LastWriteTime.ToString('yyyy-MM-dd')
+      路径 = $item.FullName
     }
   }
-  Write-Host " 完成"
+  $elapsed = [math]::Round(((Get-Date) - $drvStart).TotalSeconds, 1)
+  Write-Host " 完成（$($subs.Count) 个，${elapsed}s）"
 }
-Write-Host "[2/4] 扫描完成：$($rows.Count) 个一级目录$(if($skipped -gt 0){"，$skipped 个跳过"})" -ForegroundColor Green
+Write-Host "[3/5] 扫描完成：$($rows.Count) 个一级目录$(if ($skipped -gt 0) { "，$skipped 个因权限跳过" })" -ForegroundColor Green
 
 # ---------- 4. 生成报告 ----------
 $rows = $rows | Sort-Object GB -Descending
@@ -289,42 +314,48 @@ foreach ($r in $rows) {
 $reportPath = Join-Path $Vault '06-工具\01-资产地图\全盘目录职责表.md'
 Assert-NewFile $reportPath
 [System.IO.File]::WriteAllText($reportPath, $report.ToString(), $utf8NoBom)
+Write-Host "[4/5] 报告已写：$(Split-Path $reportPath -Leaf)" -ForegroundColor Green
 
-# ---------- 5. 摘要 ----------
-$totalGB = [math]::Round(($rows | Measure-Object GB -Sum).Sum, 1)
-$top = $rows | Select-Object -First 10
-$empty = @($rows | Where-Object { $_.GB -eq 0 })
-
-$sb = New-Object System.Text.StringBuilder
-[void]$sb.AppendLine('===== 搭建摘要（把这段贴回给 AI）=====')
-[void]$sb.AppendLine("称呼：$Owner")
-[void]$sb.AppendLine("身份：$Role")
-[void]$sb.AppendLine("库位置：$Vault")
-[void]$sb.AppendLine("扫描盘符：$($Drives -join ', ')")
-[void]$sb.AppendLine("一级目录总数：$($rows.Count)")
-if ($skipped -gt 0) { [void]$sb.AppendLine("权限跳过：$skipped 个") }
-[void]$sb.AppendLine("合计体积：$totalGB GB")
-[void]$sb.AppendLine('')
-[void]$sb.AppendLine('--- 体积前 10 ---')
-foreach ($r in $top) { [void]$sb.AppendLine("$($r.盘符):\$($r.目录)  $($r.GB) GB  ($($r.改于))") }
-[void]$sb.AppendLine('')
-[void]$sb.AppendLine('--- 空目录（0 GB）---')
-[void]$sb.AppendLine("共 $($empty.Count) 个")
-$empty | Select-Object -First 15 | ForEach-Object { [void]$sb.AppendLine("$($_.盘符):\$($_.目录)") }
-[void]$sb.AppendLine('')
-[void]$sb.AppendLine('===== 摘要结束 =====')
-
-$summaryText = $sb.ToString()
-$summaryPath = Join-Path $Vault '08-归档\搭建摘要.txt'
-Assert-NewFile $summaryPath
-[System.IO.File]::WriteAllText($summaryPath, $summaryText, $utf8NoBom)
-
-Write-Host ''
-Write-Host "===== 完成 =====" -ForegroundColor Cyan
-Write-Host "库已建在：$Vault"
-Write-Host ''
-Write-Host $summaryText
-```
+# ---------- 5. 生成入口页（用户打开库就能看见怎么用） ----------
+$entryPath = Join-Path $Vault '00-入口\00-入口.md'
+Assert-NewFile $entryPath
+$now = Get-Date
+$entry = New-Object System.Text.StringBuilder
+[void]$entry.AppendLine('---')
+[void]$entry.AppendLine('title: 00-入口')
+[void]$entry.AppendLine('type: 入口')
+[void]$entry.AppendLine('tags: [入口, 导航]')
+[void]$entry.AppendLine('date: ' + $now.ToString('yyyy-MM-ddTHH:mm:sszzz'))
+[void]$entry.AppendLine('lastmod: ' + $now.ToString('yyyy-MM-ddTHH:mm:sszzz'))
+[void]$entry.AppendLine('---')
+[void]$entry.AppendLine('')
+[void]$entry.AppendLine('# 入口')
+[void]$entry.AppendLine('')
+[void]$entry.AppendLine('> 这是你的知识库。建库时间：' + $now.ToString('yyyy-MM-dd') + ' ｜ 扫描盘符：' + ($Drives -join ' '))
+[void]$entry.AppendLine('')
+[void]$entry.AppendLine('## 现在里面有什么')
+[void]$entry.AppendLine('')
+[void]$entry.AppendLine('| 文件 | 是什么 |')
+[void]$entry.AppendLine('|---|---|')
+[void]$entry.AppendLine('| 这张页 | 导航，不知道干什么的时候回来看 |')
+[void]$entry.AppendLine('| `06-工具/01-资产地图/全盘目录职责表.md` | 你硬盘的全貌：每个目录多大、什么时候改过 |')
+[void]$entry.AppendLine('| `08-归档/搭建摘要.txt` | 建库那一刻的快照 |')
+[void]$entry.AppendLine('')
+[void]$entry.AppendLine('**别的分区还是空的。** 这是故意的——空骨架 + 真内容，好过满骨架 + 假内容。')
+[void]$entry.AppendLine('')
+[void]$entry.AppendLine('## 接下来可以做什么')
+[void]$entry.AppendLine('')
+[void]$entry.AppendLine('| 你想 | 怎么做 |')
+[void]$entry.AppendLine('|---|---|')
+[void]$entry.AppendLine('| **让 AI 更懂你** | 跟 AI 说「帮我建身份卡」，它问你十个问题，答完生成一页自我介绍 |')
+[void]$entry.AppendLine('| **随手记点东西** | 打开 `09-收件箱` 新建笔记；或者手机装 Obsidian 配同步，随时记 |')
+[void]$entry.AppendLine('| **整理某个项目** | 跟 AI 说「帮我整理 XX 项目」，它会扫目录、读文档、写成档案 |')
+[void]$entry.AppendLine('| **看看盘里到底有什么** | 打开 `全盘目录职责表`，按体积排好序的 |')
+[void]$entry.AppendLine('| **清磁盘** | 跟 AI 说「盘满了有什么能删」，它会给候选清单，不会直接删 |')
+[void]$entry.AppendLine('')
+[void]$entry.AppendLine('## 库的结构')
+[void]$entry.AppendLine('')
+[void]$entry.AppendLine('```
 
 ## 输出前自检
 
