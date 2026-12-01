@@ -25,6 +25,58 @@
 
 ---
 
+## 国内网络怎么办
+
+GitHub 的 `raw` 地址和 release 下载在国内基本不通（`raw.githubusercontent.com` 直连超时）。三条路，按省事程度排。
+
+### 路一：直接粘贴（最稳，推荐）
+
+打开 [`docs/快速开始-单文件版.md`](docs/快速开始-单文件版.md)，**全选复制，发给豆包**。
+
+- 13.4 KB / 约 6.5k token，任何模型都吃得下
+- 里面已经包含了建库需要的全部内容（角色定义 + 五问 + 命令模板 + 报错处理）
+- **不需要访问任何外网**
+
+### 路二：套加速镜像
+
+在 GitHub 链接前面加一层：
+
+```
+https://gh-proxy.com/
+```
+
+比如读 SKILL.md：
+
+```
+https://gh-proxy.com/https://raw.githubusercontent.com/a1016967486-lang/vault-bootstrap/main/SKILL.md
+```
+
+实测可用（2026-12-02）。镜像会失效，失效就换 `https://ghproxy.net/`。
+
+### 路三：等别人建 Gitee 镜像
+
+Gitee 国内访问 0.8 秒，比 GitHub 快得多。如果有 Gitee 镜像，优先用那个。
+
+---
+
+## Obsidian 装不上怎么办
+
+**结论：不装也能用。**
+
+生成的库全是 `.md` 文件——Windows 记事本、Typora、VS Code、思源，随便什么都能打开。Obsidian 只是让目录树更好看、支持双链和视图。
+
+如果你想装：
+
+官网 `https://obsidian.md/download` 页面能打开，但下载按钮指向 GitHub，国内下不了。用加速链接：
+
+```
+https://gh-proxy.com/https://github.com/obsidianmd/obsidian-releases/releases/download/v1.15.1/Obsidian-1.15.1.exe
+```
+
+实测能下（323.7 MB）。
+
+---
+
 ## 三步开始
 
 ### 1. 打开豆包，把 SKILL.md 的内容发给它
