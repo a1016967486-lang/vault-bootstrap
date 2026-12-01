@@ -176,6 +176,8 @@ $Drives = {{DRIVES}}
 $Owner  = '{{OWNER}}'
 $Role   = '{{ROLE}}'
 $AITool = '{{AITOOL}}'
+# 只有 C 盘时设为 $true：不扫 C:\ 全盘，只扫你的用户目录
+$UserOnly = $false
 
 # ---------- 安全检查 0：必须是绝对路径 ----------
 if (-not [System.IO.Path]::IsPathRooted($Vault)) {
@@ -295,8 +297,14 @@ foreach ($drv in $Drives) {
   $root = "${drv}:\"
   if (-not (Test-Path $root)) { Write-Host "  跳过 ${drv}:（不存在）"; continue }
 
+  # 只有 C 盘模式：跳过 Windows / Program Files，只扫用户目录
+  if ($UserOnly -and $drv -eq 'C') {
+      $root = $env:USERPROFILE
+      Write-Host "  [只扫用户目录模式] $root（跳过 AppData，那是缓存）" -ForegroundColor Cyan
+  }
+
   $subs = @(Get-ChildItem $root -Directory -Force -Attributes !ReparsePoint -ErrorAction SilentlyContinue |
-            Where-Object { $_.Name -notin @('$RECYCLE.BIN','System Volume Information','$Recycle.Bin','Recovery') })
+            Where-Object { $_.Name -notin @('$RECYCLE.BIN','System Volume Information','$Recycle.Bin','Recovery') -and -not ($UserOnly -and $drv -eq 'C' -and $_.Name -eq 'AppData') })
   Write-Host "  扫描 ${drv}: 盘，$($subs.Count) 个一级目录..." -NoNewline
   $drvStart = Get-Date
 
