@@ -355,7 +355,77 @@ $entry = New-Object System.Text.StringBuilder
 [void]$entry.AppendLine('')
 [void]$entry.AppendLine('## 库的结构')
 [void]$entry.AppendLine('')
-[void]$entry.AppendLine('```
+[void]$entry.AppendLine('- `00-入口/` —— 你在这里')
+[void]$entry.AppendLine('- `01-关于我/` —— 身份卡、档案')
+[void]$entry.AppendLine('- `04-思考/` —— 想清楚的事')
+[void]$entry.AppendLine('- `05-项目/` —— 每个项目一个文件夹')
+[void]$entry.AppendLine('- `06-工具/` —— 软件怎么用、装在哪')
+[void]$entry.AppendLine('- `07-系统/` —— 盘符索引、清理方案')
+[void]$entry.AppendLine('- `08-归档/` —— 流水、历史')
+[void]$entry.AppendLine('- `09-收件箱/` —— 还没想好放哪的，先扔这')
+[void]$entry.AppendLine('- `99-附件/` —— 粘贴的图片自动进这里')
+[void]$entry.AppendLine('编号只用来排序，不用记。找东西看上一节那张表就够。')
+[void]$entry.AppendLine('')
+[void]$entry.AppendLine('## 三条规矩')
+[void]$entry.AppendLine('')
+[void]$entry.AppendLine('1. **文件名别改** —— 笔记之间靠 `[[文件名]]` 互相链接，改名就断了')
+[void]$entry.AppendLine('2. **一个文件一个标题** —— 就是开头那个 `#`')
+[void]$entry.AppendLine('3. **新东西先进 `09-收件箱`** —— 别硬塞进已有分区，每周花十分钟整理一次')
+[void]$entry.AppendLine('')
+[void]$entry.AppendLine('## 这个库是怎么来的')
+[void]$entry.AppendLine('')
+[void]$entry.AppendLine('用 `vault-bootstrap` 生成的（github.com/a1016967486-lang/vault-bootstrap）。')
+[void]$entry.AppendLine('')
+[void]$entry.AppendLine('## 用久了会长什么样')
+[void]$entry.AppendLine('')
+[void]$entry.AppendLine('| 阶段 | 篇数 | 里面有什么 |')
+[void]$entry.AppendLine('|---|---|---|')
+[void]$entry.AppendLine('| 刚建完 | 3 篇 | 这张页 + 扫描表 + 摘要 |')
+[void]$entry.AppendLine('| 一个月 | 20-40 篇 | 加了日记、几个项目 |')
+[void]$entry.AppendLine('| 一年 | 200+ 篇 | 项目档案、工具文档、想过的事 |')
+[void]$entry.AppendLine('')
+[void]$entry.AppendLine('不用追进度。什么时候真需要查什么，什么时候再写。')
+
+[System.IO.File]::WriteAllText($entryPath, $entry.ToString(), $utf8NoBom)
+Write-Host "[5/5] 入口页已生成（打开库就能看见怎么用）" -ForegroundColor Green
+
+# ---------- 6. 打印摘要 ----------
+$totalGB = [math]::Round(($rows | Measure-Object GB -Sum).Sum, 1)
+$top = $rows | Select-Object -First 10
+$empty = @($rows | Where-Object { $_.GB -eq 0 })
+
+$sb = New-Object System.Text.StringBuilder
+[void]$sb.AppendLine('===== 搭建摘要（把这段贴回给 AI）=====')
+[void]$sb.AppendLine("称呼：$Owner")
+[void]$sb.AppendLine("身份：$Role")
+[void]$sb.AppendLine("常用AI：$AITool")
+[void]$sb.AppendLine("库位置：$Vault")
+[void]$sb.AppendLine("扫描盘符：$($Drives -join ', ')")
+[void]$sb.AppendLine("一级目录总数：$($rows.Count)")
+if ($skipped -gt 0) { [void]$sb.AppendLine("权限跳过：$skipped 个") }
+[void]$sb.AppendLine("合计体积：$totalGB GB")
+[void]$sb.AppendLine('')
+[void]$sb.AppendLine('--- 体积前 10 ---')
+foreach ($r in $top) { [void]$sb.AppendLine("$($r.盘符):\$($r.目录)  $($r.GB) GB  ($($r.改于))") }
+[void]$sb.AppendLine('')
+[void]$sb.AppendLine('--- 空目录（0 GB）---')
+[void]$sb.AppendLine("共 $($empty.Count) 个")
+$empty | Select-Object -First 15 | ForEach-Object { [void]$sb.AppendLine("$($_.盘符):\$($_.目录)") }
+[void]$sb.AppendLine('')
+[void]$sb.AppendLine('===== 摘要结束 =====')
+
+$summaryText = $sb.ToString()
+$summaryPath = Join-Path $Vault '08-归档\搭建摘要.txt'
+Assert-NewFile $summaryPath
+[System.IO.File]::WriteAllText($summaryPath, $summaryText, $utf8NoBom)
+
+Write-Host ''
+Write-Host "===== 完成 =====" -ForegroundColor Cyan
+Write-Host "库已建在：$Vault"
+Write-Host "打开 00-入口\00-入口.md 就能看见怎么用"
+Write-Host ''
+Write-Host $summaryText
+```
 
 ## 输出前自检
 
