@@ -135,8 +135,10 @@
 ```
 第五个：库想放在哪？
 
-建议放在空间大的那个盘。可以回「D 盘」，
-也可以给完整路径，比如「D:\家庭共享库」。
+**给一个带盘符的完整路径**，比如 D:\家庭共享库
+
+不要只回「D 盘」——那样命令会填成 D:\，而那个目录是已经存在的，
+命令会直接中止，什么都不会发生。路径要想一个还没建过的名字。
 
 注意：这个目录必须还不存在，命令会自己建。
 ```
@@ -207,16 +209,25 @@ if (Test-Path -LiteralPath $Vault) {
 Write-Host "开始搭建：$Vault" -ForegroundColor Cyan
 Write-Host "扫描盘符：$($Drives -join ', ')" -ForegroundColor Cyan
 
+# 自检：只扫 C 盘却没开 UserOnly，提醒一下
+if (-not $UserOnly -and $Drives.Count -eq 1 -and $Drives[0] -eq 'C') {
+    Write-Host ""
+    Write-Host "  [提示] 只扫 C 盘，但 UserOnly 是 `$false —— 会全盘扫 Windows、Program Files，" -ForegroundColor Yellow
+    Write-Host "         预计 10-20 分钟，还会有大量目录因权限被跳过。" -ForegroundColor Yellow
+    Write-Host "         想快一点：按 Ctrl+C 停下，把 `$UserOnly = `$false 改成 `$true 再贴。" -ForegroundColor Yellow
+    Write-Host "         那样只扫你的用户目录，几十秒就完。" -ForegroundColor Yellow
+    Write-Host ""
+}
+
 function Assert-NewFile($p) {
     if (Test-Path -LiteralPath $p) { throw "拒绝覆盖已存在的文件：$p" }
 }
 
-# 摘要里的目录名是否打码。改成 $false 就看完整名字
+# 打码完全不带原文字，避免泄露姓氏或公司名首字
 $MaskNames = $true
 function Mask-N($n) {
     if (-not $MaskNames) { return $n }
-    if ($n.Length -le 2) { return '<目录>' }
-    return $n.Substring(0,1) + '**'
+    return '<目录>'
 }
 
 # ---------- 1. 建骨架 ----------
@@ -545,11 +556,11 @@ Write-Host $summaryText
 
 | 报错 | 原因 | 处理 |
 |---|---|---|
-| `无法加载文件，因为在此系统上禁止运行脚本` | 执行策略 | 先跑 `Set-ExecutionPolicy -Scope Process -Bypass`，再重试 |
+| `无法加载文件，因为在此系统上禁止运行脚本` | 执行策略 | 先跑 `Set-ExecutionPolicy -Scope Process -ExecutionPolicy Bypass`，再重试 |
 | `拒绝访问` | 系统保护目录 | **跳过，不要提权**。重跑时它会记在摘要里 |
 | `找不到路径` | 盘符不对 | 问他实际有哪些盘，重新生成命令 |
 | `[中止] 这个目录已经存在` | 路径已存在 | 让他换一个没建过的路径 |
-| 中文乱码 | 控制台编码 | 先跑 `[Console]::OutputEncoding = [System.Text.Encoding]::UTF8` |
+| 中文乱码 | 控制台编码 | 先跑 `chcp 65001`，再重试 |
 
 ---
 
