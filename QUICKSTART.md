@@ -250,6 +250,8 @@ foreach ($ch in $Letters.ToCharArray()) {
     if ($ch -match '[A-Za-z]') { $Drives += $ch.ToString().ToUpper() }
 }
 if ($Drives.Count -eq 0) { throw "没解析出盘符" }
+
+$utf8NoBom = [System.Text.UTF8Encoding]::new($false)
 # ---------- 安全检查 0：必须是绝对路径 ----------
 # G:vault 这种「盘符相对路径」也算 rooted，要单独拦
 if (-not [System.IO.Path]::IsPathRooted($Vault) -or $Vault -notmatch '^[A-Za-z]:\\') {
@@ -260,22 +262,30 @@ if (-not [System.IO.Path]::IsPathRooted($Vault) -or $Vault -notmatch '^[A-Za-z]:
     Write-Host "  (下面会出现一行红色错误，那是正常的——说明已安全停止，没动任何文件)" -ForegroundColor DarkGray
     throw "已中止，未写入任何文件"
 }
-# ---------- 安全检查 1：目标目录必须不存在 ----------
+# ---------- 安全检查 1：目录已存在时，判断能不能续跑 ----------
+$StateFile = Join-Path $Vault '.bootstrap-state.json'
+$IsResume = $false
 if (Test-Path -LiteralPath $Vault) {
-    Write-Host ""
-    Write-Host "  [中止] 这个目录已经存在：" -ForegroundColor Red
-    Write-Host "         $Vault" -ForegroundColor Yellow
-    Write-Host ""
-    Write-Host "  本脚本只往【尚不存在的新目录】里写。" -ForegroundColor Yellow
-    Write-Host "  往已存在的目录里跑，可能覆盖你的 Obsidian 配置。" -ForegroundColor Yellow
-    Write-Host ""
-    Write-Host "  请换一个还没建的路径，例如：" -ForegroundColor Cyan
-    Write-Host "    D:\我的知识库-20261202" -ForegroundColor Cyan
-    Write-Host ""
-    Write-Host "  (下面会出现一行红色错误，那是正常的——说明已安全停止，没动任何文件)" -ForegroundColor DarkGray
-    throw "已中止，未写入任何文件"
+    if (Test-Path -LiteralPath $StateFile) {
+        try {
+            $st = Get-Content -LiteralPath $StateFile -Raw -Encoding UTF8 | ConvertFrom-Json
+            if ($st.vault -eq $Vault) { $IsResume = $true }
+        } catch { }
+    }
+    if ($IsResume) {
+        Write-Host "  [续跑] 上次没跑完。只补缺的文件，已经在的不覆盖，写到旁边 .new" -ForegroundColor Cyan
+    } else {
+        Write-Host ""
+        Write-Host "  [中止] 这个目录已经存在，而且不是这个脚本上次建的：" -ForegroundColor Red
+        Write-Host "         $Vault" -ForegroundColor Yellow
+        Write-Host ""
+        Write-Host "         为了不碰你已有的东西，我不会往里面写。" -ForegroundColor Yellow
+        Write-Host "         请换一个还没建的路径，例如：D:\我的知识库-20261202" -ForegroundColor Cyan
+        Write-Host ""
+        Write-Host "  (下面会出现一行红色错误，那是正常的——说明已安全停止，没动任何文件)" -ForegroundColor DarkGray
+        throw "已中止，未写入任何文件"
+    }
 }
-
 Write-Host "开始搭建：$Vault" -ForegroundColor Cyan
 Write-Host "扫描盘符：$($Drives -join ', ')" -ForegroundColor Cyan
 
@@ -289,8 +299,18 @@ if (-not $UserOnly -and $Drives.Count -eq 1 -and $Drives[0] -eq 'C') {
     Write-Host ""
 }
 
-function Assert-NewFile($p) {
-    if (Test-Path -LiteralPath $p) { throw "拒绝覆盖已存在的文件：$p" }
+# 写入：不存在就写，存在就写到旁边 .new（不覆盖、不删除）
+function Write-Safe($path, $content) {
+    if (Test-Path -LiteralPath $path) {
+        $side = $path + '.new'
+        $n = 2
+        while (Test-Path -LiteralPath $side) { $side = $path + ".new$n"; $n++ }
+        [System.IO.File]::WriteAllText($side, $content, $utf8NoBom)
+        Write-Host "    已存在，写到旁边：$(Split-Path $side -Leaf)" -ForegroundColor DarkGray
+        return $false
+    }
+    [System.IO.File]::WriteAllText($path, $content, $utf8NoBom)
+    return $true
 }
 
 # 把目录名映射成类别。既能给 AI 判断，又不泄露原名
@@ -339,21 +359,27 @@ New-Item -ItemType Directory -Force -Path $Vault | Out-Null
 foreach ($d in $dirs) { New-Item -ItemType Directory -Force -Path (Join-Path $Vault $d) | Out-Null }
 Write-Host "[1/5] 骨架已建（$($dirs.Count) 个目录）" -ForegroundColor Green
 
+# 写哨兵：下次中断了能认出这是自己建的
+if (-not $IsResume) {
+    $stateJson = [ordered]@{
+        vault     = $Vault
+        createdAt = (Get-Date -Format 'o')
+        tool      = 'vault-bootstrap v0.2'
+        files     = @('00-入口\00-入口.md','06-工具\01-资产地图\全盘目录职责表.md','08-归档\搭建摘要.txt','08-归档\搭建摘要-完整版.txt')
+    } | ConvertTo-Json
+    [System.IO.File]::WriteAllText($StateFile, $stateJson, [System.Text.UTF8Encoding]::new($false))
+}
+
 # ---------- 2. 预配置 Obsidian ----------
 $obs = Join-Path $Vault '.obsidian'
+# 续跑时它可能已经存在，那就跳过创建，配置走 Write-Safe（存在写 .new）
 if (Test-Path -LiteralPath $obs) {
-    Write-Host ""
-    Write-Host "  [中止] 检测到已有 .obsidian 目录" -ForegroundColor Red
-    Write-Host "         覆盖它会丢失你已配好的附件目录、链接格式、插件开关。" -ForegroundColor Yellow
-    Write-Host ""
-    Write-Host "  (下面会出现一行红色错误，那是正常的——说明已安全停止，没动任何文件)" -ForegroundColor DarkGray
-    throw "已中止，未写入任何文件"
+    Write-Host "  [续跑] .obsidian 已存在，配置会写到旁边 .new" -ForegroundColor DarkGray
+} else {
+    New-Item -ItemType Directory -Force -Path $obs | Out-Null
 }
-New-Item -ItemType Directory -Force -Path $obs | Out-Null
-$utf8NoBom = [System.Text.UTF8Encoding]::new($false)
 
 $appPath = Join-Path $obs 'app.json'
-Assert-NewFile $appPath
 $appCfg = [ordered]@{
   attachmentFolderPath = '99-附件'
   alwaysUpdateLinks    = $true
@@ -362,15 +388,13 @@ $appCfg = [ordered]@{
   showUnsupportedFiles = $false
   fileSortOrder        = 'alphabetical'
 } | ConvertTo-Json
-[System.IO.File]::WriteAllText($appPath, $appCfg, $utf8NoBom)
+Write-Safe $appPath $appCfg | Out-Null
 
 $tplPath = Join-Path $obs 'templates.json'
-Assert-NewFile $tplPath
 $tplCfg = [ordered]@{ folder = '07-系统/03-模板' } | ConvertTo-Json
-[System.IO.File]::WriteAllText($tplPath, $tplCfg, $utf8NoBom)
+Write-Safe $tplPath $tplCfg | Out-Null
 
 $corePath = Join-Path $obs 'core-plugins.json'
-Assert-NewFile $corePath
 $coreCfg = [ordered]@{
   'file-explorer'   = $true
   'global-search'   = $true
@@ -387,7 +411,7 @@ $coreCfg = [ordered]@{
   'word-count'      = $true
   'file-recovery'   = $true
 } | ConvertTo-Json
-[System.IO.File]::WriteAllText($corePath, $coreCfg, $utf8NoBom)
+Write-Safe $corePath $coreCfg | Out-Null
 
 Write-Host "[2/5] Obsidian 配置已预置（打开即用，不用点设置）" -ForegroundColor Green
 
@@ -446,13 +470,11 @@ foreach ($r in $rows) {
   [void]$report.AppendLine("| $($r.盘符) | $($r.类别) | $($r.GB) GB | $($r.改于) |")
 }
 $reportPath = Join-Path $Vault '06-工具\01-资产地图\全盘目录职责表.md'
-Assert-NewFile $reportPath
-[System.IO.File]::WriteAllText($reportPath, $report.ToString(), $utf8NoBom)
+Write-Safe $reportPath $report.ToString() | Out-Null
 Write-Host "[4/5] 报告已写：$(Split-Path $reportPath -Leaf)" -ForegroundColor Green
 
 # ---------- 5. 生成入口页（用户打开库就能看见怎么用） ----------
 $entryPath = Join-Path $Vault '00-入口\00-入口.md'
-Assert-NewFile $entryPath
 $now = Get-Date
 $entry = New-Object System.Text.StringBuilder
 [void]$entry.AppendLine('---')
@@ -520,7 +542,7 @@ $entry = New-Object System.Text.StringBuilder
 [void]$entry.AppendLine('')
 [void]$entry.AppendLine('不用追进度。什么时候真需要查什么，什么时候再写。')
 
-[System.IO.File]::WriteAllText($entryPath, $entry.ToString(), $utf8NoBom)
+Write-Safe $entryPath $entry.ToString() | Out-Null
 Write-Host "[5/5] 入口页已生成（打开库就能看见怎么用）" -ForegroundColor Green
 
 # ---------- 6. 打印摘要 ----------
@@ -551,8 +573,7 @@ $empty | Select-Object -First 15 | ForEach-Object { [void]$sb.AppendLine("$($_.�
 
 $summaryText = $sb.ToString()
 $summaryPath = Join-Path $Vault '08-归档\搭建摘要.txt'
-Assert-NewFile $summaryPath
-[System.IO.File]::WriteAllText($summaryPath, $summaryText, $utf8NoBom)
+Write-Safe $summaryPath $summaryText | Out-Null
 
 # 完整版（带真实目录名），只存本地
 $fullSb = New-Object System.Text.StringBuilder
@@ -563,8 +584,7 @@ $fullSb = New-Object System.Text.StringBuilder
 [void]$fullSb.AppendLine('--- 体积前 10（真实名字）---')
 foreach ($r in $top) { [void]$fullSb.AppendLine("$($r.盘符):\$($r.目录)  $($r.GB) GB  ($($r.改于))") }
 $fullPath = Join-Path $Vault '08-归档\搭建摘要-完整版.txt'
-Assert-NewFile $fullPath
-[System.IO.File]::WriteAllText($fullPath, $fullSb.ToString(), $utf8NoBom)
+Write-Safe $fullPath $fullSb.ToString() | Out-Null
 
 Write-Host ''
 Write-Host "===== 完成 =====" -ForegroundColor Cyan
