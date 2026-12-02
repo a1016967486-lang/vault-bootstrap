@@ -11,3 +11,8 @@ desktop.ini
 # 测试产物
 _test-vault/
 *.log
+
+# 内部材料，不进仓库
+_internal/
+复核*.md
+*docs*/
