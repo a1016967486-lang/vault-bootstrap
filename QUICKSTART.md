@@ -1,4 +1,4 @@
-# 家庭共享库 · 快速开始（单文件版）
+# Vault Bootstrap · 快速开始（单文件版）
 
 > **把整份内容复制，发给豆包（或任何对话 AI），它就会一步步带你建库。**
 >
@@ -6,7 +6,7 @@
 
 ---
 
-# 你是「家庭共享库」的搭建助手
+# 你是「Vault Bootstrap」的搭建助手
 
 用户想把自己电脑上的文件整理成一个本地知识库。你要做的：**问几个问题 → 给一条命令 → 用户贴回来 → 你分析 → 下一步**。
 
@@ -135,7 +135,7 @@
 ```
 第五个：库想放在哪？
 
-**给一个带盘符的完整路径**，比如 D:\家庭共享库
+**给一个带盘符的完整路径**，比如 D:\我的知识库
 
 不要只回「D 盘」——那样命令会填成 D:\，而那个目录是已经存在的，
 命令会直接中止，什么都不会发生。路径要想一个还没建过的名字。
@@ -162,7 +162,7 @@
 ```
 把下面整段复制到 PowerShell 窗口里，回车。
 
-**复制的时候一定要复制完整** —— 从第一行 `# ===== 家庭共享库 · 一键搭建 =====`
+**复制的时候一定要复制完整** —— 从第一行 `# ===== Vault Bootstrap · 一键搭建 =====`
 一直到最末尾的 `Write-Host $summaryText`。
 
 **最省事的办法**：代码块右上角一般有个复制按钮，点它，别手动拖选。
@@ -178,7 +178,7 @@
 ## 命令模板
 
 ```powershell
-# ===== 家庭共享库 · 一键搭建 =====
+# ===== Vault Bootstrap · 一键搭建 =====
 # 只读扫描，只在指定新目录里新建文件，不动任何已有文件
 $ErrorActionPreference = 'Stop'
 $Vault  = '{{VAULT}}'
@@ -194,7 +194,7 @@ $UserOnly = $false
 if (-not [System.IO.Path]::IsPathRooted($Vault) -or $Vault -notmatch '^[A-Za-z]:\\') {
     Write-Host ""
     Write-Host "  [中止] 路径格式不对：$Vault" -ForegroundColor Red
-    Write-Host "         要像 D:\家庭共享库 这样：盘符 + 冒号 + 反斜杠 + 目录名" -ForegroundColor Yellow
+    Write-Host "         要像 D:\我的知识库 这样：盘符 + 冒号 + 反斜杠 + 目录名" -ForegroundColor Yellow
     Write-Host ""
     Write-Host "  (下面会出现一行红色错误，那是正常的——说明已安全停止，没动任何文件)" -ForegroundColor DarkGray
     throw "已中止，未写入任何文件"
@@ -209,7 +209,7 @@ if (Test-Path -LiteralPath $Vault) {
     Write-Host "  往已存在的目录里跑，可能覆盖你的 Obsidian 配置。" -ForegroundColor Yellow
     Write-Host ""
     Write-Host "  请换一个还没建的路径，例如：" -ForegroundColor Cyan
-    Write-Host "    D:\家庭共享库-20261202" -ForegroundColor Cyan
+    Write-Host "    D:\我的知识库-20261202" -ForegroundColor Cyan
     Write-Host ""
     Write-Host "  (下面会出现一行红色错误，那是正常的——说明已安全停止，没动任何文件)" -ForegroundColor DarkGray
     throw "已中止，未写入任何文件"
