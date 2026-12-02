@@ -181,14 +181,58 @@
 # ===== Vault Bootstrap · 一键搭建 =====
 # 只读扫描，只在指定新目录里新建文件，不动任何已有文件
 $ErrorActionPreference = 'Stop'
-$Vault  = '{{VAULT}}'
-$Drives = {{DRIVES}}
-$Owner  = '{{OWNER}}'
-$Role   = '{{ROLE}}'
-$AITool = '{{AITOOL}}'
+# 用户填的值全部用 here-string 收，这样值里带单引号也不会变成代码
+$Vault = @'
+{{VAULT}}
+'@
+$Vault = $Vault.Trim()
+
+# 盘符只填字母，比如 CDE
+$Letters = @'
+{{DRIVES}}
+'@
+$Letters = $Letters.Trim()
+
+$Owner = @'
+{{OWNER}}
+'@
+$Owner = $Owner.Trim()
+
+$Role = @'
+{{ROLE}}
+'@
+$Role = $Role.Trim()
+
+$AITool = @'
+{{AITOOL}}
+'@
+$AITool = $AITool.Trim()
+
 # 只有 C 盘时设为 $true：不扫 C:\ 全盘，只扫你的用户目录
 $UserOnly = $false
+# 中断后想接着跑（不重头来），把它改成 $true
+$Resume = $false
 
+# ---------- 校验：值里不能包含 here-string 的结束标记 ----------
+$badSeq = [string][char]39 + '@'
+foreach ($item in @(
+    @('库路径', $Vault), @('盘符', $Letters),
+    @('称呼', $Owner), @('身份', $Role), @('常用AI', $AITool)
+)) {
+    if ($item[1].Contains($badSeq)) {
+        Write-Host ""
+        Write-Host "  [中止] $($item[0]) 里有 here-string 结束标记，会破坏命令结构" -ForegroundColor Red
+        Write-Host "         把它们去掉再重来。" -ForegroundColor Yellow
+        throw "输入含非法序列，已中止"
+    }
+}
+
+# ---------- 拆盘符 ----------
+$Drives = @()
+foreach ($ch in $Letters.ToCharArray()) {
+    if ($ch -match '[A-Za-z]') { $Drives += $ch.ToString().ToUpper() }
+}
+if ($Drives.Count -eq 0) { throw "没解析出盘符，检查盘符填的是什么" }
 # ---------- 安全检查 0：必须是绝对路径 ----------
 # G:vault 这种「盘符相对路径」也算 rooted，要单独拦
 if (-not [System.IO.Path]::IsPathRooted($Vault) -or $Vault -notmatch '^[A-Za-z]:\\') {
