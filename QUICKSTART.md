@@ -153,9 +153,30 @@
 
 | 占位符 | 填什么 |
 |---|---|
-| `{{VAULT}}` | 库的完整路径，**必须尚不存在** |
-| `{{DRIVES}}` | 盘符数组，如 `@('C','D','E')` |
-| `{{OWNER}}` `{{ROLE}}` `{{AITOOL}}` | 前三个问题的答案 |
+| 占位符 | 填什么 |
+|---|---|
+| `{{VAULT_B64}}` | 库的完整路径，转 Base64 |
+| `{{DRIVES_B64}}` | 盘符字母（如 `CDE`），转 Base64 |
+| `{{OWNER_B64}}` | 称呼，转 Base64 |
+| `{{ROLE_B64}}` | 身份，转 Base64 |
+| `{{AITOOL_B64}}` | 常用 AI，转 Base64 |
+
+### 必须转 Base64
+
+把用户的回答直接填进命令里，他要是打了引号或换行，命令就废了。
+转成 Base64 之后只有 `A-Za-z0-9+/=` 这些字符，怎么都塞不坏。
+
+例子：
+
+| 用户说的 | Base64 |
+|---|---|
+| 小雪 | `5bCP6Zuq` |
+| 跨境电商运营 | `6Leo5aKD55S15ZWG6L+Q6JCl` |
+| work Buddy | `d29yayBCdWRkeQ==` |
+| D:\我的知识库 | `RDpc5oiR55qE55+l6K+G5bqT` |
+| CDE | `Q0RF` |
+
+**算错了没事**：解出来是乱码，或者脚本停下报错。不会执行任何危险的东西。
 
 ## 给用户的话
 
@@ -545,7 +566,7 @@ Write-Host $summaryText
 
 ## 输出前自检
 
-- [ ] `{{VAULT}}` 的盘符在 `{{DRIVES}}` 里
+- [ ] 五个值都转成 Base64 了吗
 - [ ] 没有 `Remove-Item`、`Move-Item`、`Rename-Item`、`del`、`rd`、`robocopy`
 - [ ] 每个写文件的地方前面都有 `Assert-NewFile`
 - [ ] 中文路径没被转义坏
