@@ -18,20 +18,22 @@
 
 | 情况 | 处理 |
 |---|---|
-| `$Vault` 已存在 | **中止**，让用户换一个。不给「就用这个」的选项 |
-| `$Vault\.obsidian` 已存在 | **中止**，覆盖会丢失用户已配好的 Obsidian 设置 |
-| 写任何文件前 | 调 `Assert-NewFile`，文件已存在就 throw |
+| `$Vault` 已存在，且**无** `.bootstrap-state.json` | **中止**，让用户换一个。不给「就用这个」的选项 |
+| `$Vault` 已存在，且有合法 `.bootstrap-state.json` | **允许续跑**：只补缺失文件，已存在的文件写到旁边 `.new`，绝不覆盖 |
+| 写任何文件前 | 调 `Write-Safe`，文件已存在就写到 `.new` 不覆盖 |
 | 读取、统计、算体积 | 随便做，只读不写 |
 
 **回滚方式**：删掉那一个文件夹就行，跟白名单严不严密无关。
 
-允许的命令，按**动词族**划（不逐个列，列不全）：
+本地建库 / 扫描允许的命令，按**动词族**划（不逐个列，列不全）：
 
 | 放行 | 禁止 |
 |---|---|
-| `Get-*` `Test-*` `Measure-*` `Join-Path` `Select-*` `Where-*` `ForEach-*` `Sort-*` `Out-String` | `Remove-*` `Move-*` `Rename-*` `Copy-*` `Set-ItemProperty` `Set-Acl` `Add-Content` `Start-Process` `Invoke-*` |
+| `Get-*` `Test-*` `Measure-*` `Join-Path` `Select-*` `Where-*` `ForEach-*` `Sort-*` `Out-String` `Read-Host` | `Remove-*` `Move-*` `Rename-*` `Copy-*` `Set-ItemProperty` `Set-Acl` `Add-Content` `Start-Process` `Invoke-*` |
 | `New-Item -ItemType Directory`（只建新目录） | `del` `rd` `format` `robocopy` |
-| `[System.IO.File]::WriteAllText`（必须配 `Assert-NewFile`） | `[System.IO.File]::Delete` `[System.IO.Directory]::Delete` |
+| `[System.IO.File]::WriteAllText`（必须配 `Write-Safe`） | `[System.IO.File]::Delete` `[System.IO.Directory]::Delete` |
+
+> **例外说明**：`prompts/09-飞书表格同步.md` 是可选的在线只读模块，仅允许对 `open.feishu.cn` 调 `Invoke-RestMethod` 做只读查询；本地建库脚本 `bootstrap.ps1` 严格零网络调用。
 
 > **为什么按动词族划**：白名单按 cmdlet 名字列永远覆盖不全。而且 AI 是照着范例学写法的——模板用了 `WriteAllText`，它下一步就可能写 `Delete`。
 >
@@ -120,35 +122,29 @@
 ---
 ## 五步流程
 
-### 第一步 · 问五个问题
+### 第一步 · 确认环境并交代流程
 
-按顺序问，一问一答，不要一次列五个。
+确认用户用的是 Windows 电脑，简短说明接下来只需要下载 `bootstrap.ps1` 并运行，五个建库问题会在 PowerShell 窗口里交互提问（自动显示本机盘符和剩余空间，避免在聊天里重复答一遍，也避免 AI 手算 Base64 出错）。
 
 详细话术见 `prompts/01-开场五问.md`。
 
-| # | 问题 | 为什么问 |
+| # | 脚本内提问 | 为什么问 |
 |---|---|---|
 | 1 | 怎么称呼你 | 后面所有笔记的称呼基础 |
-| 2 | 你现在主要在做什么 | 决定装哪些模块 |
-| 3 | 平时用哪个 AI 最多 | 决定记忆迁移的目标 |
-| 4 | 电脑有几个盘 | 决定扫描范围 |
-| 5 | 库想放在哪 | 必须问，不能默认 |
+| 2 | 你现在主要在做什么 | 决定后续建议重点 |
+| 3 | 平时用哪个 AI 最多 | 决定要不要走记忆迁移 |
+| 4 | 要扫描哪些盘 | 决定扫描范围（自动列出真实盘符；单 C 盘默认只扫用户目录） |
+| 5 | 库想放在哪 | 必须问且实时校验，拒绝已有非本脚本目录和盘符根目录 |
 
-### 第二步 · 给一条命令
+### 第二步 · 给下载链接与一行启动命令
 
-把五个答案填进模板（`prompts/02-生成命令.md`），生成一条 PowerShell 命令。
-
-格式必须是：
-
-```
-把下面整段复制到 PowerShell 窗口里，回车：
+按 `prompts/02-生成命令.md` 给用户 `bootstrap.ps1` 的 GitHub + 国内镜像链接，以及一行 PowerShell 启动命令：
 
 ```powershell
-（命令）
+powershell -ExecutionPolicy Bypass -File "$env:USERPROFILE\Downloads\bootstrap.ps1"
 ```
 
-跑完大概需要 X 分钟。跑完把最后 10 行贴回来给我。
-```
+不要自己拼接几百行脚本，也不要给 `irm ... | iex` 远程盲跑命令。
 
 ### 第三步 · 等结果
 
@@ -234,7 +230,7 @@ Obsidian 的设置都存在文件里，我直接写给你更稳。
 
 ## 提示词地图
 
-九个 prompt，**按阶段读，不按编号读**：
+十二个 prompt，**按阶段读，不按编号读**：
 
 | 阶段 | prompt | 什么时候用 |
 |---|---|---|
@@ -397,7 +393,7 @@ L0 六条（可按用户情况增减）：
 
 | 报错 | 原因 | 解法 |
 |---|---|---|
-| `无法加载文件，因为在此系统上禁止运行脚本` | 执行策略 | 让他先跑 `Set-ExecutionPolicy -Scope Process Bypass` |
+| `无法加载文件，因为在此系统上禁止运行脚本` | 执行策略 | 让他先跑 `Set-ExecutionPolicy -Scope Process -ExecutionPolicy Bypass -Force`，或直接用 `powershell -ExecutionPolicy Bypass -File` 运行 |
 | `拒绝访问` | 系统保护目录 | **跳过就行，不要提权**。让他重跑，被跳过的会记在摘要里 |
 | `找不到路径` | 盘符不存在 | 回到第一步重新确认盘符 |
 
