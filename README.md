@@ -4,14 +4,14 @@
 
 用豆包引导建库，建好的笔记可以用 Obsidian 或记事本打开。初次建库可以只读扫描指定磁盘，生成一份目录清单。
 
-> **Beta 状态 · v0.3**
+> **Beta 状态 · v0.4**
 >
-> 建库脚本已重构并通过自动化验证；「换个 AI 接续项目」这条完整链路还在等更多真实用户跑通。
+> 四件核心脚本（建库 / 换 AI 交接 / 装规则 / 体检）均已通过自动化与真实知识库实测；欢迎更多用户跑通整条链路并提反馈。
 >
-> **v0.3 改了什么**：
-> - 建库逻辑抽成独立脚本 [`bootstrap.ps1`](bootstrap.ps1)，五个问题由 PowerShell 窗口直接交互提问（自动显示本机真实盘符与剩余空间、实时校验路径）——彻底告别「让 AI 手算中文 Base64」和「复制 350 行代码漏粘贴」；
-> - 修复本机 `全盘目录职责表.md`：保留真实目录名、归位到 `07-系统\01-资产地图\`，发给 AI 的摘要仍默认脱敏；
-> - 新增 `scripts/build.ps1`，`QUICKSTART.md` 由 `SKILL.md` + `prompts/` 自动构建并做静态检查，杜绝多份文档不同步。
+> **v0.4 改了什么（两条腿补齐「换个 AI，项目接着做」）**：
+> - **网页 AI 用户（豆包 / DeepSeek / Kimi / ChatGPT）**：新增 [`handoff.ps1`](handoff.ps1) —— 选个项目，自动拼出 `L0 硬规则 + 身份卡 + 项目档案`、自动脱敏敏感信息与本机路径并直接写入剪贴板，`Ctrl+V` 贴给任何新 AI 就能接续干活；
+> - **本地 AI 工具用户（Antigravity / Cursor / Claude Code / Codex / DSH）**：新增 [`install-rules.ps1`](install-rules.ps1)（一键把写库守则装进自动加载层，不覆盖旧配置）与 [`audit.ps1`](audit.ps1)（一键只读体检断链、H1、title、type/tags、混排与孤儿笔记）；
+> - **写库守则升级**：补齐「磁盘清理/路径迁移自动同步到 `07-系统`」触发项，4 个用户脚本全部纳入 [`scripts/build.ps1`](scripts/build.ps1) 安全禁词与 AST 静态检查。
 >
 > 卡住了欢迎[开个 Issue](https://github.com/a1016967486-lang/vault-bootstrap/issues)，说说你当时想做什么、实际发生了什么。
 > 比「报错了」更具体的信息才有用。
@@ -195,21 +195,33 @@ https://gh-proxy.com/https://github.com/obsidianmd/obsidian-releases/releases/do
 > 答：不需要。伴侣解决的是「记得有温度」，不解决「记得下来」。
 > 你只要有一张身份卡，任何 AI 读到它就知道你是谁。
 
+### 换个 AI 接着做：怎么把库交出去？（v0.4 两条路）
+
+| 你用的 AI 类型 | 怎么用 | 一行命令 |
+|---|---|---|
+| **网页 AI**（豆包 / DeepSeek / Kimi / ChatGPT） | 跑 [`handoff.ps1`](handoff.ps1)，选项目 → 自动脱敏打包进剪贴板 → 切到网页按 `Ctrl+V` | `powershell -ExecutionPolicy Bypass -File .\handoff.ps1` |
+| **本地 AI 工具**（Antigravity / Cursor / Claude Code / Codex / DSH） | 跑 [`install-rules.ps1`](install-rules.ps1)，一键把写库守则装进自动加载层，以后每次新对话自动读、干完活自动写 | `powershell -ExecutionPolicy Bypass -File .\install-rules.ps1` |
+| **定期防库腐烂**（通用） | 跑 [`audit.ps1`](audit.ps1)，一键只读体检断链、H1、`title`、缺 `type/tags`、目录混排与孤儿笔记 | `powershell -ExecutionPolicy Bypass -File .\audit.ps1` |
+
+> 上面 3 个脚本同样提供国内镜像直链（把链接末尾的 `bootstrap.ps1` 换成 `handoff.ps1` / `install-rules.ps1` / `audit.ps1` 即可），且全部零删除动词、零联网。
+
 ### 让 AI 以后自己往库里写
 
 **建完库最该做的一件事。**
 
 不然库是死的——你还得每次手动搬东西进去。
 
-做法：把 `prompts/12-写库守则.md` 里那段正文，粘到你 AI 的配置文件里。
+做法：直接跑 `install-rules.ps1` 一键安装，或把 `prompts/12-写库守则.md` 里那段正文，粘到你 AI 的配置文件里：
 
 | 你用的 AI | 粘到哪 |
 |---|---|
+| Antigravity | `~/.gemini/config/rules/vault-bootstrap-l0.md`（带 `trigger: always_on`） |
+| Claude Code | `~/.claude/CLAUDE.md` 或项目根 `CLAUDE.md` |
+| Cursor / Codex / Cline / WorkBuddy | 工作区根目录 `AGENTS.md` |
 | DSH | persona |
-| Cursor / Claude Code | 项目根的 `AGENTS.md` |
-| 豆包 / 网页版 | 每次开新对话先贴一次 |
+| 豆包 / 网页版 | 存成「自定义指令」，换对话时配合 `handoff.ps1` |
 
-粘完之后，它干完活会自己往 `05-项目`、`01-关于我` 里写。
+粘完之后，它干完活会自己往 `05-项目`、`01-关于我`、`07-系统` 里写。
 
 **但前提是它每次都能读到这份守则**：
 
@@ -382,11 +394,14 @@ E:\WXWork  →    E:\其他-01      1.8 GB
 ```
 vault-bootstrap/
 ├─ bootstrap.ps1               ← 独立建库脚本（PowerShell 交互提问 + 只读扫描）
+├─ handoff.ps1                 ← 一键换 AI 交接包（自动脱敏 + 写入剪贴板，适合网页 AI）
+├─ install-rules.ps1           ← 一键装写库守则（支持 Antigravity / Cursor / Claude / Codex / 剪贴板）
+├─ audit.ps1                   ← 一键库体检（只读查断链 / H1 / title / 元数据 / 混排 / 孤儿）
 ├─ QUICKSTART.md               ← 自动生成的自包含引导词，粘给豆包用这个（首选）
 ├─ SKILL.md                    ← 拆分版总纲，需要分阶段看时用
 ├─ DISCLAIMER.md               ← 免责与使用边界
 ├─ scripts/
-│  └─ build.ps1                ← 从 SKILL + prompts 生成 QUICKSTART.md 并跑静态检查
+│  └─ build.ps1                ← 从 SKILL + prompts 生成 QUICKSTART.md 并跑全仓静态检查
 ├─ prompts/                    ← 12 个分阶段提示词
 │  ├─ 01-开场五问.md            ← 建库：第一步确认与引导
 │  ├─ 02-生成命令.md            ← 建库：bootstrap.ps1 下载与启动指引
@@ -498,10 +513,12 @@ A：能，见 `prompts/06-写厚项目.md`。但「卡在哪」「为什么这�
 ## 后续计划
 
 - [x] 独立脚本 `bootstrap.ps1`（PowerShell 交互提问 + 自己跑，不用手贴 350 行代码）
-- [x] 记忆迁移（`prompts/10`~`11` 一次性搬家）+ 写库守则（`prompts/12`，让 AI 以后自己写）
+- [x] 记忆迁移（`prompts/10`~`11` 一次性搬家）+ 写库守则（`prompts/12` + `install-rules.ps1`）
 - [x] 单源自动构建 `QUICKSTART.md` + 静态检查（`scripts/build.ps1`）
+- [x] 网页 AI 一键交接包（`handoff.ps1` 自动脱敏进剪贴板）
+- [x] 库体检（`audit.ps1` 断链、孤儿笔记、H1、`title`、混排检查）
 - [ ] 二级目录索引（只扫值得扫的那几个）
-- [ ] 库体检（断链、孤儿笔记、格式检查）
+- [ ] 脱敏示范库 `examples/` 与换 AI 接续实录
 
 ---
 

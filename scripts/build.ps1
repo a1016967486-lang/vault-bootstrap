@@ -147,8 +147,9 @@ if ($CheckOnly) {
 # ---------- 2. 静态检查 ----------
 $errors = New-Object System.Collections.Generic.List[string]
 
-# 2.1 检查 ps1 编码 BOM 与 AST 语法
-foreach ($psRel in @('bootstrap.ps1', 'scripts\build.ps1')) {
+# 2.1 检查全部 ps1 编码 BOM 与 AST 语法
+$allPs = @('bootstrap.ps1', 'handoff.ps1', 'audit.ps1', 'install-rules.ps1', 'scripts\build.ps1')
+foreach ($psRel in $allPs) {
     $okBom = Ensure-Utf8Bom $psRel
     if (-not $okBom) {
         $errors.Add("[$psRel] 缺少 UTF-8 BOM（Windows PowerShell 5.1 解析中文脚本需要 BOM）")
@@ -164,8 +165,7 @@ foreach ($psRel in @('bootstrap.ps1', 'scripts\build.ps1')) {
     }
 }
 
-# 2.2 检查 bootstrap.ps1 安全白名单（零危险动词与网络调用）
-$bootText = Read-Utf8 'bootstrap.ps1'
+# 2.2 检查 4 个用户脚本安全白名单（零危险动词与网络调用）
 $forbiddenPatterns = @(
     @{ Name = 'Remove';           Regex = '(?i)Remove' },
     @{ Name = 'Move';             Regex = '(?i)\bMove(-|\b)' },
@@ -181,11 +181,15 @@ $forbiddenPatterns = @(
     @{ Name = 'robocopy';         Regex = '(?i)\brobocopy\b' },
     @{ Name = '::Delete(';        Regex = '(?i)::Delete\(' }
 )
-foreach ($fp in $forbiddenPatterns) {
-    if ($bootText -match $fp.Regex) {
-        $errors.Add("[bootstrap.ps1] 命中禁词：$($fp.Name)")
+foreach ($userScript in @('bootstrap.ps1', 'handoff.ps1', 'audit.ps1', 'install-rules.ps1')) {
+    $sText = Read-Utf8 $userScript
+    foreach ($fp in $forbiddenPatterns) {
+        if ($sText -match $fp.Regex) {
+            $errors.Add("[$userScript] 命中禁词：$($fp.Name)")
+        }
     }
 }
+$bootText = Read-Utf8 'bootstrap.ps1'
 
 # 2.3 检查 bootstrap.ps1 两个关键修复点
 if ($bootText -notmatch '07-系统\\01-资产地图\\全盘目录职责表\.md') {
@@ -259,6 +263,9 @@ foreach ($mf in $mdFiles) {
 # 2.5 检查 README.md 引用的关键本地文件是否存在
 $expectedFiles = @(
     'bootstrap.ps1',
+    'handoff.ps1',
+    'audit.ps1',
+    'install-rules.ps1',
     'QUICKSTART.md',
     'SKILL.md',
     'DISCLAIMER.md',
