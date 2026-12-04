@@ -1,4 +1,4 @@
-# 豆包桌面版 · 4 阶段本地知识库工作流（v1.0 · 开箱精装版）
+# 豆包桌面版 · 4 阶段本地知识库工作流（v1.0.1 · 开箱精装版）
 
 > **粘贴 3 行短口令 → 回车 → 约 1–2 分钟自动建成「有肉精装库」并自动装好打开 Obsidian → 顺手回 3 句话填厚身份卡与首个项目。**
 > 告别空壳！零脚本、零命令行、不用梯子、不用建智能体。
@@ -9,7 +9,7 @@
 
 ```text
 请读取并严格执行下面链接里的 4 阶段建库工作流，先一次性完成 Stage 1（自动挖取本机硬件、软件清单、项目线索与磁盘体检，建好精装知识库并自动安装打开 Obsidian），完成后在末尾直接向我发起 Stage 2 的 3 句话提问（优先建在非 C 盘、不要建智能体）：
-https://cdn.jsdelivr.net/gh/a1016967486-lang/vault-bootstrap@v1.0/INSTALL.md
+https://cdn.jsdelivr.net/gh/a1016967486-lang/vault-bootstrap@v1.0.1/INSTALL.md
 （备用镜像：https://gh-proxy.com/https://raw.githubusercontent.com/a1016967486-lang/vault-bootstrap/main/INSTALL.md）
 ```
 
@@ -24,10 +24,10 @@ https://cdn.jsdelivr.net/gh/a1016967486-lang/vault-bootstrap@v1.0/INSTALL.md
 Stage 1 全程**不要停下来反问、不要让我下载未知脚本或双击 .bat、不要让我建智能体、不要提权、绝不删改已有文件**；Stage 1 全部落盘并打开 Obsidian 后，再在回复末尾向我抛出 Stage 2 的 3 句话激活问题。
 
 【Stage 1 · 1.1 快速只读采集本机 4 类真实干货（总耗时上限 25 秒）】
-1. 硬件与系统画像：读取 OS 版本、CPU、内存总量（GB）、显卡型号与各盘总容量/可用空间。
-2. 本机已装常用软件：只读注册表卸载项与开始菜单，过滤运行库/驱动补丁，提取 15–30 个常用软件按「办公效率 / 创作设计 / 开发编程 / 影音娱乐」4 类归组。
-3. 活跃项目线索：只读查看桌面、Documents 与非 C 盘一级目录（跳过软链、Windows、Program Files*、WeGameApps、SteamLibrary、$RECYCLE.BIN、node_modules、.git），提取近 90 天有改动的 3–10 个真实工作/项目文件夹。
-4. 限速磁盘扫描（单目录上限 5 秒、总上限 20 秒）：C 盘只扫 `%USERPROFILE%` 一级目录（跳过 AppData）；非 C 盘统计一级目录前 15，遇超大游戏/软件目录超 5 秒标「大型目录（略过细扫）」跳过。
+1. 硬件与系统画像：读取 OS 版本、CPU、内存总量（GB）、显卡型号（过滤 `Virtual Display` 虚拟显卡）与各盘总容量/可用空间。
+2. 本机已装常用软件：只读注册表卸载项与开始菜单，过滤运行库/驱动/反作弊/兼容库/Launcher 噪音并合并多版本（如 `Python 3`），提取 15–30 个常用软件按 4 类归组。
+3. 活跃项目线索：只读查看桌面、Documents 与非 C 盘一级目录，**严禁扫描与记录敏感目录**（`保险箱`/`凭证`/`密码`/`证件`/`Secret`/`Password`/`Private`），同时排除下载/网盘/游戏/影音/mod/系统目录（`下载`/`Thunder`/`BaiduNetdisk*`/`YOUXI`/`Game`/`视频`/`图片`/`桌面`/`mod`/`Windows`/`Program Files*`/`WeGameApps`/`SteamLibrary`/`node_modules`/`.git`），提取近 90 天有改动的 3–10 个真实工作/项目文件夹。
+4. 限速磁盘扫描（按非 C 盘均分 20 秒总预算、每盘上限 `min(6秒, 20秒/非C盘数)`、单目录上限 5 秒）：C 盘只扫 `%USERPROFILE%` 一级目录（跳过 AppData）；非 C 盘统计一级目录前 15，遇超大游戏/软件目录超 5 秒标「大型目录（略过细扫）」跳过。
 5. 自动选址：选可用空间最大的非 C 盘建 `<盘符>:\我的知识库`（仅 C 盘放 `%USERPROFILE%\我的知识库`，macOS/Linux 放 `~/Documents/我的知识库`）；已存在自动顺延 `_2`、`_3` 绝不覆盖。
 
 【Stage 1 · 1.2 建齐 15 个标准目录 + `.obsidian` 预配置（0 混排）】

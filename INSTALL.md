@@ -1,4 +1,4 @@
-# Vault Bootstrap · 4 阶段本地知识库工作流总规范（v1.0）
+# Vault Bootstrap · 4 阶段本地知识库工作流总规范（v1.0.1）
 
 > 本文件是给 **AI 助手 / Agent** 直接读取执行的唯一真源规范（兼容**豆包桌面版**、**Antigravity**、**Cursor**、**Claude Code**、**Codex**、**DSH**）。
 > 本规范采用 **「本地状态驱动的 4 阶段工作流」**：
@@ -31,12 +31,15 @@
 
 ### 1.1 快速只读采集本机 4 类真实干货（总耗时硬上限 25 秒，严禁提权）
 
-1. **硬件与系统画像**：只读获取操作系统版本、CPU 型号、内存总容量（GB）、显卡型号，以及本机所有盘符总容量与可用空间。
-2. **本机已装常用软件清单**：只读注册表卸载项（`HKCU/HKLM\Software\Microsoft\Windows\CurrentVersion\Uninstall\*` 及 `WOW6432Node`）与开始菜单快捷方式，过滤系统补丁/驱动/VC++ 运行库，提取 15–30 个常用软件，按「办公效率 / 创作设计 / 开发编程 / 影音娱乐」4 类归组。
-3. **真实项目线索**：只读查看 `%USERPROFILE%\Desktop`、`%USERPROFILE%\Documents` 与非 C 盘（`D:`–`Z:`）一级目录（跳过软链、`Windows`、`Program Files*`、`WeGameApps`、`SteamLibrary`、`WindowsApps`、`$RECYCLE.BIN`、`node_modules`、`.git`），提取最近 90 天有改动的 3–10 个真实工作/项目文件夹作为疑似项目候选。
-4. **限速磁盘占用扫描（单目录上限 5 秒，扫描总上限 20 秒）**：
+1. **硬件与系统画像**：只读获取操作系统版本、CPU 型号、内存总容量（GB）、显卡型号（**过滤 `Virtual Display` 虚拟显示适配器**），以及本机所有盘符总容量与可用空间。
+2. **本机已装常用软件清单**：只读注册表卸载项（`HKCU/HKLM\Software\Microsoft\Windows\CurrentVersion\Uninstall\*` 及 `WOW6432Node`）与开始菜单快捷方式，过滤系统补丁/驱动/运行库/反作弊/兼容库噪音（如 `Visual C++`、`Redistributable`、`Runtime`、`Update`、`Driver`、`驱动程序`、`SDK`、`AntiCheat`、`Compatibility Fix`、`Launcher`），**同名多版本软件合并去重**（如多版 `Python 3.x` 合并为 `Python 3`），提取 15–30 个常用软件按「办公效率 / 创作设计 / 开发编程 / 影音娱乐」4 类归组。
+3. **真实项目线索（双层黑名单过滤）**：只读查看 `%USERPROFILE%\Desktop`、`%USERPROFILE%\Documents` 与非 C 盘（`D:`–`Z:`）一级目录，**严格排除两类目录**：
+   - **敏感隐私红线（严禁扫描与记录）**：`保险箱`、`凭证`、`密码`、`证件`、`私密`、`Secret`、`Password`、`Credential`、`Private`、`Keystore`；
+   - **非项目噪音目录（不入项目台账）**：软链、`Windows`、`Program Files*`、`WeGameApps`、`SteamLibrary`、`WindowsApps`、`$RECYCLE.BIN`、`node_modules`、`.git`、`下载`、`Download`、`Thunder`、`BaiduNetdisk*`、`YOUXI`、`Game`、`视频`、`图片`、`图`、`桌面`、`文件下载`、`mod`；
+   - 从剩余目录中提取最近 90 天有改动的 3–10 个真实工作/项目文件夹作为疑似项目候选。
+4. **限速磁盘占用扫描（按非 C 盘均分时间片，单目录上限 5 秒，扫描总上限 20 秒）**：
    - **C 盘**：只扫 `%USERPROFILE%` 一级目录，跳过 `AppData`、`Windows`、`Program Files`、`ProgramData`；
-   - **非 C 盘（`D:`–`Z:`）**：只读统计一级目录前 15（体积 + 最近修改日期），显式跳过软链（`ReparsePoint`）、`$RECYCLE.BIN`、`System Volume Information`、`WindowsApps`、`node_modules`、`.git`；遇到 `WeGameApps`、`SteamLibrary`、`Program Files`、`Program Files (x86)` 等超大目录若 5 秒未扫完直接标「大型软件/游戏目录（略过细扫）」跳过，绝不硬等。
+   - **非 C 盘（`D:`–`Z:`）**：按盘均分总时间预算（每盘上限 `min(6秒, 20秒/非C盘数)`，避免前面盘吃光时间导致靠后大盘漏扫），只读统计一级目录前 15（体积 + 最近修改日期），显式跳过软链（`ReparsePoint`）、敏感目录、`$RECYCLE.BIN`、`System Volume Information`、`WindowsApps`、`node_modules`、`.git`；遇到 `WeGameApps`、`SteamLibrary`、`Program Files`、`Program Files (x86)` 等超大目录若 5 秒未扫完直接标「大型软件/游戏目录（略过细扫）」跳过，绝不硬等。
 5. **自动确定 `$Vault` 路径**：
    - 用户指定了路径则用用户路径；否则在可用空间 > 1 GB 的非 C 盘（`D:`–`Z:`）中选**剩余空间最大**的盘，定为 `<盘符>:\我的知识库`（仅 C 盘用 `%USERPROFILE%\我的知识库`）；已存在则自动顺延 `_2`、`_3` 绝不覆盖。
 
@@ -106,7 +109,7 @@
 - **Cursor**：写入当前工作区 `.cursor\rules\vault-bootstrap-l0.mdc`（带 `alwaysApply: true`）。
 - **Claude Code**：写入 `%USERPROFILE%\.claude\CLAUDE.md`（或工作区 `CLAUDE.md`）。
 - **Codex / Cline / WorkBuddy**：写入当前工作区 `AGENTS.md`。
-- 若本机已安装 `git`：在 `$Vault` 内执行 `git init && git add . && git commit -m "init: vault-bootstrap v1.0"` 留基线快照。
+- 若本机已安装 `git`：在 `$Vault` 内执行 `git init && git add . && git commit -m "init: vault-bootstrap v1.0.1"` 留基线快照。
 
 *(如果你是**豆包桌面版**，直接跳过 1.4，**不要让用户建智能体**。)*
 
@@ -149,8 +152,9 @@
 
 ---
 
-## Stage 4 · 日常自动循环（长期接棒协议）
+## Stage 4 · 日常自动循环（长期接棒与长任务约束）
 
 以后开新对话或换任何 AI，只要说一句「先读 `<$Vault>\00-入口\00-入口.md`」：
 - AI 先看顶部工作流进度条：若 Stage 2 或 Stage 3 仍是 `[ ]`，先处理用户当前问题，结尾顺手提醒补完；
-- 若前 3 关全 `[x]`，直接按 L0 六条硬规则 + 7 条自动写库触发器边干活边自动增量同步知识库。
+- 若前 3 关全 `[x]`，直接按 L0 六条硬规则 + 7 条自动写库触发器边干活边自动增量同步知识库；
+- **长任务分批落盘约束**：凡超过 5 步或涉及 ≥5 个文件的长任务，必须先在对应项目档案里写分批勾选清单，**每做完 1 批（≤5 项）立刻落盘并把清单勾成 `[x]`**，绝不一口气憋到最后，确保中途断网/换 AI 都能从清单断点续跑。

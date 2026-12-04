@@ -1,15 +1,15 @@
-# Stage 1 · 开箱精装（v1.0）
+# Stage 1 · 开箱精装（v1.0.1）
 
 > 目标：**1–2 分钟内零提问自动跑完，绝不交付空壳**。用户第一眼打开 Obsidian，看到的不是满屏「暂未明确」，而是装满自己电脑真实信息的 14 篇有血肉档案。
 
 ## 1. 快速只读采集本机 4 类真实干货（总耗时硬上限 25 秒，严禁提权）
 
-1. **硬件与系统画像**：读取操作系统版本、CPU 型号、内存总容量（GB）、显卡型号，以及本机所有盘符的总容量与可用空间。
-2. **本机已装常用软件清单**：只读注册表卸载项（`HKCU/HKLM\Software\Microsoft\Windows\CurrentVersion\Uninstall\*` 及 `WOW6432Node`）与开始菜单快捷方式，过滤系统运行库/驱动补丁（如 Visual C++、Update、SDK 等），提取 15–30 个用户常用软件，按「办公效率 / 创作设计 / 开发编程 / 影音娱乐」4 类归组。
-3. **活跃项目线索**：只读查看 `%USERPROFILE%\Desktop`、`%USERPROFILE%\Documents` 与非 C 盘（`D:`–`Z:`）一级目录（跳过软链、`Windows`、`Program Files*`、`WeGameApps`、`SteamLibrary`、`WindowsApps`、`$RECYCLE.BIN`、`node_modules`、`.git`），挑出最近 90 天有改动的 3–10 个真实工作/项目文件夹作为疑似项目候选。
-4. **限速磁盘占用扫描**：
+1. **硬件与系统画像**：读取操作系统版本、CPU 型号、内存总容量（GB）、显卡型号（过滤 `Virtual Display` 虚拟显卡），以及本机所有盘符的总容量与可用空间。
+2. **本机已装常用软件清单**：只读注册表卸载项（`HKCU/HKLM\Software\Microsoft\Windows\CurrentVersion\Uninstall\*` 及 `WOW6432Node`）与开始菜单快捷方式，过滤系统运行库/驱动/反作弊/兼容库噪音（如 `Visual C++`、`Update`、`Driver`、`驱动程序`、`SDK`、`AntiCheat`、`Compatibility Fix`、`Launcher`），同名多版本合并去重（如合并为 `Python 3`），提取 15–30 个用户常用软件按 4 类归组。
+3. **活跃项目线索（双层黑名单）**：只读查看 `%USERPROFILE%\Desktop`、`%USERPROFILE%\Documents` 与非 C 盘（`D:`–`Z:`）一级目录，**严禁扫描与记录敏感目录**（`保险箱`、`凭证`、`密码`、`证件`、`私密`、`Secret`、`Password`、`Credential`、`Private`、`Keystore`），并排除非项目目录（软链、`Windows`、`Program Files*`、`WeGameApps`、`SteamLibrary`、`WindowsApps`、`$RECYCLE.BIN`、`node_modules`、`.git`、`下载`、`Download`、`Thunder`、`BaiduNetdisk*`、`YOUXI`、`Game`、`视频`、`图片`、`图`、`桌面`、`文件下载`、`mod`），挑出近 90 天有改动的 3–10 个真实工作/项目文件夹。
+4. **限速磁盘占用扫描（多盘均分时间片）**：
    - C 盘只扫 `%USERPROFILE%` 一级目录，跳过 `AppData`、`Windows`、`Program Files`、`ProgramData`；
-   - 非 C 盘统计一级目录前 15（体积 + 最近修改日期），**单个目录超过 5 秒立即停止并标「大型软件/游戏目录（略过细扫）」**，总扫描超 20 秒直接收尾。
+   - 非 C 盘按盘均分 20 秒总预算（每盘上限 `min(6秒, 20秒/非C盘数)`），统计一级目录前 15（跳过软链与敏感目录），**单个目录超过 5 秒立即停止并标「大型软件/游戏目录（略过细扫）」**。
 
 ## 2. 选址与建齐 15 个标准目录 + `.obsidian` 预配置
 
