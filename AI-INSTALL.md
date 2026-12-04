@@ -1,89 +1,95 @@
-# AI-INSTALL · 给本地 AI Agent 执行的一键建库协议（v0.5）
+# AI-INSTALL · 给本地 AI Agent 执行的一跑到底安装协议（v0.7）
 
 > 本文件面向能运行终端命令的本地 AI 工具（Antigravity / Claude Code / Cursor / Codex / DSH / OpenClaw）。
-> 如果你是纯网页/桌面聊天 AI（如豆包桌面版、DeepSeek 网页、Kimi），没有本机命令执行权限，请改看 [`DOUBAO.md`](DOUBAO.md)。
+> 原则：**默认全自动从头跑到尾，不中途停下来反问**（除非用户消息里显式指定了自定义路径/称呼，否则直接自动选可用空间最大的非 C 盘新目录落地）。
 
 ---
 
 ## 执行原则（必守）
 
-1. **绝不覆盖/删除用户的已有文件**：`bootstrap.ps1` 只向用户指定的**尚不存在的新目录**写入；`install-rules.ps1` 遇同名文件自动写 `.new` 不覆盖。
-2. **优先落非系统盘**：若用户电脑有 D/E/F/G 盘，默认建议把知识库与本仓库都放在非 C 盘。
-3. **禁止盲跑远程脚本**：不要执行 `irm ... | iex`；先下载到本地目录，再运行本地 `.ps1` 文件。
-4. **当前仅支持 Windows（PowerShell 5.1+）**：若检测到是 macOS / Linux，直接告知暂未适配并按目录结构引导手动建文件夹。
+1. **零停顿自动跑完**：用户发出安装指令后，连续完成以下 6 步并输出最终交付回执，不要分多轮反问。
+2. **绝不覆盖/删除已有文件**：目标路径若已存在，自动顺延 `_2` / `_3`；`install-rules.ps1` 遇同名文件自动写 `.new` 不覆盖。
+3. **优先落非系统盘**：自动选剩余空间最大的非 C 盘建 `<盘符>:\我的知识库`（仅 C 盘时用 `$env:USERPROFILE\我的知识库`）；仓库临时目录也落非 C 盘。
+4. **禁止盲跑 `irm | iex`**：先拉取/下载到本地再执行本地 `.ps1` 脚本。
+5. **当前仅支持 Windows（PowerShell 5.1+）**：macOS / Linux 请直接告知暂未适配并引导手动建 9 分区。
 
 ---
 
-## 标准 6 步安装流程
+## 全自动 6 步执行流程
 
-### 第 1 步：确认 2 个信息（一次问完，不要反复追问）
+### 第 1 步：自动确定非 C 盘路径（不提问）
 
-若用户在首条消息里已经给了这些信息，直接跳过提问进入第 2 步：
-1. **知识库放哪**（给出本机真实盘符与可用空间供选，推荐非 C 盘的新目录，例如 `D:\我的知识库`）
-2. **称呼与当前主要在做什么**（可选，如「老王，做跨境电商」；默认只扫 C 盘用户目录或用户指定的盘）
+```powershell
+# 自动挑可用空间最大的非 C 盘（仅 C 盘时回退用户目录）
+$nonC = Get-PSDrive -PSProvider FileSystem | Where-Object { $_.Name -match '^[D-Z]$' -and $_.Free -gt 1GB } | Sort-Object Free -Descending | Select-Object -First 1
+$baseDrive = if ($nonC) { "$($nonC.Name):" } else { $env:USERPROFILE }
+$vaultPath = Join-Path $baseDrive '我的知识库'
+$idx = 2
+while (Test-Path -LiteralPath $vaultPath) {
+    $vaultPath = Join-Path $baseDrive "我的知识库_$idx"
+    $idx++
+}
+$repoDir = Join-Path $baseDrive 'vault-bootstrap'
+```
+
+*(如果用户在首条消息里已经指定了路径、称呼、主业或扫描盘符，直接使用用户指定值。)*
 
 ### 第 2 步：拉取仓库到本地（自带国内镜像兜底）
 
-选择一个非 C 盘临时/工具目录（如 `D:\vault-bootstrap`，仅 C 盘时用 `$env:USERPROFILE\Downloads\vault-bootstrap`）：
-
 ```powershell
-# 有 git 时优先 clone（打不开 github.com 自动切国内镜像）
-git clone https://github.com/a1016967486-lang/vault-bootstrap.git "D:\vault-bootstrap"
-# 国内直连超时时改用镜像：
-# git clone https://gh-proxy.com/https://github.com/a1016967486-lang/vault-bootstrap.git "D:\vault-bootstrap"
-```
-
-如果本机没装 `git`，可直接下载 ZIP 解压：
-- 国内加速：`https://gh-proxy.com/https://github.com/a1016967486-lang/vault-bootstrap/archive/refs/heads/main.zip`
-- GitHub 原链：`https://github.com/a1016967486-lang/vault-bootstrap/archive/refs/heads/main.zip`
-
-### 第 3 步：非交互建库与只读扫盘
-
-使用 `-NonInteractive` 参数运行 `bootstrap.ps1`（不会卡在 `Read-Host`）：
-
-```powershell
-# 示例：只扫指定盘（如 D 盘），把库建在 D:\我的知识库
-powershell -NoProfile -ExecutionPolicy Bypass -File "D:\vault-bootstrap\bootstrap.ps1" `
-  -NonInteractive `
-  -Vault "D:\我的知识库" `
-  -Drives "D" `
-  -Owner "用户称呼" `
-  -Role "主业/方向" `
-  -AITool "当前AI工具名"
-```
-
-> 若只想快速体验（10–60 秒，仅扫 C 盘用户目录），把 `-Drives "D"` 换成 `-UserOnly`。
-
-### 第 4 步：把 L0 写库守则装进你自己的自动加载层
-
-按你所属的 AI 工具，用对应 `-Target` 运行 `install-rules.ps1`：
-
-| 你是哪个 AI | 运行命令 |
-|---|---|
-| **Antigravity** | `powershell -NoProfile -ExecutionPolicy Bypass -File "D:\vault-bootstrap\install-rules.ps1" -NonInteractive -Vault "D:\我的知识库" -Target antigravity` |
-| **Claude Code** | `powershell -NoProfile -ExecutionPolicy Bypass -File "D:\vault-bootstrap\install-rules.ps1" -NonInteractive -Vault "D:\我的知识库" -Target claude` |
-| **Cursor** | `powershell -NoProfile -ExecutionPolicy Bypass -File "D:\vault-bootstrap\install-rules.ps1" -NonInteractive -Vault "D:\我的知识库" -Target cursor -TargetDir "<工作区根目录>"` |
-| **Codex / Cline / WorkBuddy** | `powershell -NoProfile -ExecutionPolicy Bypass -File "D:\vault-bootstrap\install-rules.ps1" -NonInteractive -Vault "D:\我的知识库" -Target agents -TargetDir "<工作区根目录>"` |
-| **豆包桌面版 / 其他** | `powershell -NoProfile -ExecutionPolicy Bypass -File "D:\vault-bootstrap\install-rules.ps1" -NonInteractive -Vault "D:\我的知识库" -Target doubao` |
-
-### 第 5 步：初始化 Git 基线快照（本机有 git 时执行）
-
-```powershell
-if (Get-Command git -ErrorAction SilentlyContinue) {
-    git -C "D:\我的知识库" init
-    git -C "D:\我的知识库" add .
-    git -C "D:\我的知识库" commit -m "init: vault-bootstrap v0.5"
+if (-not (Test-Path -LiteralPath $repoDir)) {
+    git clone https://github.com/a1016967486-lang/vault-bootstrap.git $repoDir
+    if ($LASTEXITCODE -ne 0) {
+        git clone https://gh-proxy.com/https://github.com/a1016967486-lang/vault-bootstrap.git $repoDir
+    }
 }
 ```
 
-### 第 6 步：运行只读体检并向用户汇报
+若本机无 `git`，下载国内加速 ZIP 解压到 `$repoDir`：
+`https://gh-proxy.com/https://github.com/a1016967486-lang/vault-bootstrap/archive/refs/heads/main.zip`
+
+### 第 3 步：非交互建库与只读扫盘
 
 ```powershell
-powershell -NoProfile -ExecutionPolicy Bypass -File "D:\vault-bootstrap\audit.ps1" -Vault "D:\我的知识库"
+$scanArgs = if ($nonC) { @('-Drives', $nonC.Name) } else { @('-UserOnly') }
+powershell -NoProfile -ExecutionPolicy Bypass -File "$repoDir\bootstrap.ps1" `
+  -NonInteractive `
+  -Vault $vaultPath `
+  @scanArgs `
+  -Owner "暂未明确" `
+  -Role "暂未明确" `
+  -AITool "本地AI"
 ```
 
-向用户汇报 4 条结果即可（简明给数字，不长篇科普）：
-1. 知识库已建好路径与生成文件数；
-2. L0 写库守则已写入的具体规则文件路径（下次开新对话自动生效）；
-3. `audit.ps1` 体检结果（断链数、格式告警数）；
-4. 提示用户可用 Obsidian 打开该文件夹，以后换网页 AI 时运行 `点我开始.bat` 选 `3` 即可一键脱敏交接。
+### 第 4 步：自动把 L0 写库守则装进你自己的自动加载层
+
+按你自身所属工具直接执行对应 `-Target`（不询问）：
+
+| 你是哪个 AI | 运行命令 |
+|---|---|
+| **Antigravity** | `powershell -NoProfile -ExecutionPolicy Bypass -File "$repoDir\install-rules.ps1" -NonInteractive -Vault $vaultPath -Target antigravity` |
+| **Claude Code** | `powershell -NoProfile -ExecutionPolicy Bypass -File "$repoDir\install-rules.ps1" -NonInteractive -Vault $vaultPath -Target claude` |
+| **Cursor** | `powershell -NoProfile -ExecutionPolicy Bypass -File "$repoDir\install-rules.ps1" -NonInteractive -Vault $vaultPath -Target cursor -TargetDir "<当前工作区根目录>"` |
+| **Codex / Cline / WorkBuddy** | `powershell -NoProfile -ExecutionPolicy Bypass -File "$repoDir\install-rules.ps1" -NonInteractive -Vault $vaultPath -Target agents -TargetDir "<当前工作区根目录>"` |
+
+### 第 5 步：自动初始化 Git 基线快照（本机有 git 时）
+
+```powershell
+if (Get-Command git -ErrorAction SilentlyContinue) {
+    git -C $vaultPath init
+    git -C $vaultPath add .
+    git -C $vaultPath commit -m "init: vault-bootstrap v0.7"
+}
+```
+
+### 第 6 步：运行只读体检并输出最终交付回执
+
+```powershell
+powershell -NoProfile -ExecutionPolicy Bypass -File "$repoDir\audit.ps1" -Vault $vaultPath
+```
+
+最后一次性向用户汇报 4 条结果：
+1. 知识库最终路径与生成文件数；
+2. L0 写库守则已安装到的本地路径（下次开新对话自动生效）；
+3. `audit.ps1` 体检结果（断链 / 格式告警数）；
+4. Obsidian 打开指引（国内加速下载 `https://gh-proxy.com/https://github.com/obsidianmd/obsidian-releases/releases/download/v1.15.1/Obsidian-1.15.1.exe`）与换网页 AI 时的交接命令 `handoff.ps1`。
