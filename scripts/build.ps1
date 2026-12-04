@@ -181,7 +181,7 @@ $forbiddenPatterns = @(
     @{ Name = 'robocopy';         Regex = '(?i)\brobocopy\b' },
     @{ Name = '::Delete(';        Regex = '(?i)::Delete\(' }
 )
-foreach ($userScript in @('bootstrap.ps1', 'handoff.ps1', 'audit.ps1', 'install-rules.ps1')) {
+foreach ($userScript in @('bootstrap.ps1', 'handoff.ps1', 'audit.ps1', 'install-rules.ps1', '点我开始.bat')) {
     $sText = Read-Utf8 $userScript
     foreach ($fp in $forbiddenPatterns) {
         if ($sText -match $fp.Regex) {

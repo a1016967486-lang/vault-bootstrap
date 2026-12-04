@@ -1,11 +1,11 @@
-﻿# ===== Vault Bootstrap v0.4 · 一键安装写库守则 =====
-# 把「L0 硬规则 + 自动写库触发守则」写入你本地 AI 工具的自动加载层，
+﻿# ===== Vault Bootstrap v0.5 · 一键安装写库守则 =====
+# 把「L0 硬规则 + 自动写库触发守则」写入你本地 AI 工具的自动加载层（或复制到剪贴板给豆包桌面版），
 # 让 AI 以后每次开新对话自动生效，干完活自觉同步你的知识库。
 # 安全承诺：绝不覆盖已有规则文件（目标已存在时写到旁边 .new），不删改任何旧文件，不联网。
 
 param(
     [string]$Vault = '',
-    [ValidateSet('', 'antigravity', 'agents', 'claude', 'clipboard')]
+    [ValidateSet('', 'antigravity', 'cursor', 'agents', 'claude', 'doubao', 'clipboard')]
     [string]$Target = '',
     [string]$TargetDir = '',
     [switch]$NonInteractive
@@ -133,21 +133,23 @@ if ([string]::IsNullOrWhiteSpace($Vault) -or -not (Test-Path -LiteralPath $Vault
 
 # ---------- 2. 选择目标 AI 工具 ----------
 if ([string]::IsNullOrWhiteSpace($Target)) {
-    if ($NonInteractive) { throw '非交互模式必须指定 -Target（antigravity / agents / claude / clipboard）' }
+    if ($NonInteractive) { throw '非交互模式必须指定 -Target（antigravity / cursor / agents / claude / doubao / clipboard）' }
     Write-Host ''
     Write-Host '2/2 你主要用哪个 AI 工具？' -ForegroundColor Cyan
-    Write-Host '  [1] Antigravity（写入全局规则 ~/.gemini/config/rules/vault-bootstrap-l0.md，全项目生效）'
-    Write-Host '  [2] Cursor / Codex / Cline / WorkBuddy（写入指定工作区的 AGENTS.md）'
-    Write-Host '  [3] Claude Code（写入全局 ~/.claude/CLAUDE.md 或指定工作区 CLAUDE.md）'
-    Write-Host '  [4] 豆包 / DeepSeek / Kimi / DSH persona（直接复制到剪贴板，手动粘贴）'
+    Write-Host '  [1] 国内豆包桌面版 / 网页 AI（自动复制「豆包专属守则」到剪贴板，粘进豆包智能体即可）'
+    Write-Host '  [2] Antigravity（写入全局规则 ~/.gemini/config/rules/vault-bootstrap-l0.md，全项目生效）'
+    Write-Host '  [3] Cursor（写入指定工作区的 .cursor/rules/vault-bootstrap-l0.mdc，自动常驻生效）'
+    Write-Host '  [4] Claude Code（写入全局 ~/.claude/CLAUDE.md 或指定工作区 CLAUDE.md）'
+    Write-Host '  [5] Codex / Cline / WorkBuddy / 通用本地 AI（写入指定工作区的 AGENTS.md）'
     Write-Host ''
     while ($true) {
-        $pick = Read-Host '请选择编号（1-4）'
-        if ($pick -eq '1') { $Target = 'antigravity'; break }
-        if ($pick -eq '2') { $Target = 'agents'; break }
-        if ($pick -eq '3') { $Target = 'claude'; break }
-        if ($pick -eq '4') { $Target = 'clipboard'; break }
-        Write-Host '  请输入 1、2、3 或 4。' -ForegroundColor Yellow
+        $pick = Read-Host '请选择编号（1-5）'
+        if ($pick -eq '1') { $Target = 'doubao'; break }
+        if ($pick -eq '2') { $Target = 'antigravity'; break }
+        if ($pick -eq '3') { $Target = 'cursor'; break }
+        if ($pick -eq '4') { $Target = 'claude'; break }
+        if ($pick -eq '5') { $Target = 'agents'; break }
+        Write-Host '  请输入 1 到 5 之间的数字。' -ForegroundColor Yellow
     }
 }
 
@@ -163,6 +165,19 @@ switch ($Target) {
         Write-Host ''
         Write-Host '完成！Antigravity 下次开新对话会自动加载这份规则（左侧「自定义 → 规则」里可见）。' -ForegroundColor Cyan
     }
+    'cursor' {
+        if ([string]::IsNullOrWhiteSpace($TargetDir)) {
+            if ($NonInteractive) { throw 'cursor 模式在非交互下必须指定 -TargetDir（工作区根目录）' }
+            $TargetDir = (Read-Host '请输入 Cursor 工作区根目录（如 D:\我的项目）').Trim().Trim('"')
+        }
+        if (-not (Test-Path -LiteralPath $TargetDir)) { throw "目标目录不存在：$TargetDir" }
+        $destDir = Join-Path $TargetDir '.cursor\rules'
+        $destPath = Join-Path $destDir 'vault-bootstrap-l0.mdc'
+        $curContent = "---`ndescription: `"本地 Markdown 知识库 L0 硬规则与自动写库触发守则`"`nalwaysApply: true`n---`n`n" + $ruleBody
+        $written = Write-Safe $destPath $curContent
+        Write-Host ''
+        Write-Host '完成！Cursor 打开该工作区时会自动常驻加载这份 .mdc 规则。' -ForegroundColor Cyan
+    }
     'agents' {
         if ([string]::IsNullOrWhiteSpace($TargetDir)) {
             if ($NonInteractive) { throw 'agents 模式在非交互下必须指定 -TargetDir' }
@@ -172,7 +187,7 @@ switch ($Target) {
         $destPath = Join-Path $TargetDir 'AGENTS.md'
         $written = Write-Safe $destPath $ruleBody
         Write-Host ''
-        Write-Host '完成！Cursor / Codex / Cline / WorkBuddy 打开该目录时会自动加载 AGENTS.md。' -ForegroundColor Cyan
+        Write-Host '完成！Codex / Cline / WorkBuddy 打开该目录时会自动加载 AGENTS.md。' -ForegroundColor Cyan
     }
     'claude' {
         $destDir = if (-not [string]::IsNullOrWhiteSpace($TargetDir)) {
@@ -187,6 +202,16 @@ switch ($Target) {
         $written = Write-Safe $destPath $ruleBody
         Write-Host ''
         Write-Host '完成！Claude Code 下次启动会自动读取 CLAUDE.md。' -ForegroundColor Cyan
+    }
+    'doubao' {
+        $doubaoHeader = "你是我的本地 Markdown 知识库搭档。你无法直接修改我的硬盘文件，所以我做完事后，请按下面规则直接给我可复制粘贴的 Markdown 增量片段，并明确告诉我该放进哪个路径。`n`n"
+        Set-Clipboard -Value ($doubaoHeader + $ruleBody)
+        Write-Host ''
+        Write-Host '===== 豆包桌面版专属「写库守则」已复制到剪贴板 =====' -ForegroundColor Green
+        Write-Host '接下来在豆包桌面版里做这 2 步就永久生效：' -ForegroundColor Cyan
+        Write-Host '  1. 打开豆包桌面版 → 左侧点「创建智能体」（名字填：我的知识库管家）' -ForegroundColor White
+        Write-Host '  2. 在「设定/指令」框里按 Ctrl+V 粘贴，保存即可' -ForegroundColor White
+        Write-Host '  提示：以后要把某个项目进度交给豆包或换别的 AI，运行 handoff.ps1（或点我开始.bat 选 3）即可一键脱敏打包！' -ForegroundColor DarkGray
     }
     'clipboard' {
         Set-Clipboard -Value $ruleBody

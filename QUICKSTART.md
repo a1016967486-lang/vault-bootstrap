@@ -223,11 +223,11 @@
 
 ---
 
-## 为什么改用独立脚本 `bootstrap.ps1`（v0.3）
+## 为什么改用独立脚本与双击入口（v0.5）
 
-1. **零转码出错**：不需要 AI 手算中文 Base64，彻底杜绝乱码或解码失败
-2. **零注入风险**：用户输入直接在 PowerShell 里通过 `Read-Host` 读取，不会进入代码文本
-3. **零粘贴截断**：从复制 350 行代码变成运行 1 行命令
+1. **零命令行门槛**：下载整包 ZIP 解压后直接双击 `点我开始.bat` 选 `1`，连 PowerShell 窗口都不用自己找，也不会遇到记事本改成 `.ps1.txt` 的坑
+2. **零转码出错**：不需要 AI 手算中文 Base64，彻底杜绝乱码或解码失败
+3. **零注入风险**：用户输入直接在 PowerShell 里通过 `Read-Host` 读取，不会进入代码文本
 4. **体验更顺**：脚本会自动列出真实盘符和剩余空间，路径写错（如 `D:\` 或已存在目录）当场提示重输，不用来回切窗口
 
 ---
@@ -237,26 +237,23 @@
 ```
 分两步，全程只读扫描，不动你任何已有文件：
 
-### 1. 下载脚本 `bootstrap.ps1`
+### 1. 下载整套工具包 ZIP 并解压（不用梯子）
 
-右键另存为（或点击下载，默认会存到「下载」文件夹）：
-- GitHub：https://raw.githubusercontent.com/a1016967486-lang/vault-bootstrap/main/bootstrap.ps1
-- 国内镜像 1：https://gh-proxy.com/https://raw.githubusercontent.com/a1016967486-lang/vault-bootstrap/main/bootstrap.ps1
-- 国内镜像 2：https://ghproxy.net/https://raw.githubusercontent.com/a1016967486-lang/vault-bootstrap/main/bootstrap.ps1
+点下面任一个国内加速链接下载，下完右键 ZIP 选「全部解压缩」：
+- 国内加速 1：https://gh-proxy.com/https://github.com/a1016967486-lang/vault-bootstrap/archive/refs/heads/main.zip
+- 国内加速 2：https://ghproxy.net/https://github.com/a1016967486-lang/vault-bootstrap/archive/refs/heads/main.zip
+- GitHub 原链：https://github.com/a1016967486-lang/vault-bootstrap/archive/refs/heads/main.zip
 
-（不放心的话，下载完可以用记事本打开搜一下 Remove、del、robocopy，确认一个都没有再跑。）
+（不放心的话，解压后可以用记事本打开 `bootstrap.ps1` 搜一下 Remove、del、robocopy，确认一个都没有再跑。）
 
-### 2. 打开 PowerShell 运行
+### 2. 双击运行「点我开始.bat」
 
-1. 按 `Win` 键，输入 `PowerShell`，回车
-2. **看窗口左上角**，确认有 `PowerShell` 字样（如果是 `cmd` / `命令提示符`，换窗口）
-3. 粘贴下面这一行，回车：
+1. 打开解压后的文件夹，直接双击 **`点我开始.bat`**
+   （若 Windows 弹出蓝屏安全提示，点「更多信息 → 仍要运行」即可）
+2. 输入 **`1`** 回车，按窗口里的 5 个提示回答就行。问到「库放哪」时，给一个还没建过的新路径，比如 `D:\我的知识库`。
 
-powershell -ExecutionPolicy Bypass -File "$env:USERPROFILE\Downloads\bootstrap.ps1"
-
-（如果你没存在「下载」文件夹：先输入 `powershell -ExecutionPolicy Bypass -File ` 注意最后有个空格，把 `bootstrap.ps1` 文件拖进窗口，再回车。）
-
-接着按窗口里的 5 个提示回答就行。问到「库放哪」时，给一个还没建过的新路径，比如 `D:\我的知识库`。
+（如果你更习惯自己开 PowerShell 跑，也可以直接运行：
+`powershell -NoProfile -ExecutionPolicy Bypass -File "<解压目录>\bootstrap.ps1"`）
 
 跑完大概 2-20 分钟（只扫 C 盘用户目录的话几十秒）。最后会打印一段「搭建摘要」，把那段贴回来给我。
 ```

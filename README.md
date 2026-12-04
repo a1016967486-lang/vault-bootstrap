@@ -4,21 +4,46 @@
 
 用豆包引导建库，建好的笔记可以用 Obsidian 或记事本打开。初次建库可以只读扫描指定磁盘，生成一份目录清单。
 
-> **Beta 状态 · v0.4**
+> **v0.5 · 竣工可用版（覆盖「纯国内豆包桌面版」与「本地 AI Agent 一句话全自动」双入口）**
 >
-> 四件核心脚本（建库 / 换 AI 交接 / 装规则 / 体检）均已通过自动化与真实知识库实测；欢迎更多用户跑通整条链路并提反馈。
+> 四件核心脚本（建库 / 换 AI 交接 / 装规则 / 体检）+ 零命令行双击菜单 [`点我开始.bat`](点我开始.bat) 均已通过自动化与真实知识库实测。
 >
-> **v0.4 改了什么（两条腿补齐「换个 AI，项目接着做」）**：
-> - **网页 AI 用户（豆包 / DeepSeek / Kimi / ChatGPT）**：新增 [`handoff.ps1`](handoff.ps1) —— 选个项目，自动拼出 `L0 硬规则 + 身份卡 + 项目档案`、自动脱敏敏感信息与本机路径并直接写入剪贴板，`Ctrl+V` 贴给任何新 AI 就能接续干活；
-> - **本地 AI 工具用户（Antigravity / Cursor / Claude Code / Codex / DSH）**：新增 [`install-rules.ps1`](install-rules.ps1)（一键把写库守则装进自动加载层，不覆盖旧配置）与 [`audit.ps1`](audit.ps1)（一键只读体检断链、H1、title、type/tags、混排与孤儿笔记）；
-> - **写库守则升级**：补齐「磁盘清理/路径迁移自动同步到 `07-系统`」触发项，4 个用户脚本全部纳入 [`scripts/build.ps1`](scripts/build.ps1) 安全禁词与 AST 静态检查。
+> **v0.5 新增（发给朋友直接抄作业）**：
+> - **纯国内豆包桌面版零门槛方案（[`DOUBAO.md`](DOUBAO.md) + [`点我开始.bat`](点我开始.bat)）**：不用梯子、不用自己找 PowerShell、不用防 `.ps1.txt` 后缀坑；国内加速链接下 ZIP 解压 → 双击 `点我开始.bat` 选 `1` 建库 / 选 `2` 自动复制「豆包专属写库守则」粘进豆包智能体 / 选 `3` 换 AI 交接；
+> - **本地 AI Agent 一句话全自动安装（[`AI-INSTALL.md`](AI-INSTALL.md)）**：面向 Antigravity / Cursor / Claude Code / Codex / DSH，把下面 3 行口令发给 AI，自动完成拉库、非交互建库、装写库守则、`git init` 留基线与体检；
+> - **`install-rules.ps1` 全生态补齐**：新增 `doubao`（豆包智能体专属守则）与 `cursor`（`.cursor/rules/vault-bootstrap-l0.mdc`）目标。
 >
 > 卡住了欢迎[开个 Issue](https://github.com/a1016967486-lang/vault-bootstrap/issues)，说说你当时想做什么、实际发生了什么。
 > 比「报错了」更具体的信息才有用。
 
 ---
 
-## 开始之前
+## 两种极速入口（按你用的 AI 选一个）
+
+### 入口 A：只用国内「豆包桌面版」（零基础朋友首选，不用梯子）
+
+直接看极简图文页 [`DOUBAO.md`](DOUBAO.md)，或把下面这 **2 件事** 照着做：
+
+1. **点国内加速链接下载工具包 ZIP 并右键「全部解压缩」**：
+   - 加速 1：`https://gh-proxy.com/https://github.com/a1016967486-lang/vault-bootstrap/archive/refs/heads/main.zip`
+   - 加速 2：`https://ghproxy.net/https://github.com/a1016967486-lang/vault-bootstrap/archive/refs/heads/main.zip`
+2. **解压后双击 `点我开始.bat`**（选 `1` 建库 → 把末尾摘要贴给豆包桌面版；再选 `2` 选豆包，把自动复制的守则粘进豆包「创建智能体」即可）。
+
+> 想让豆包一步步带着做？直接把 [`DOUBAO.md`](DOUBAO.md) 第一步里的那段口令复制发给豆包桌面版就行。
+
+### 入口 B：用本地 AI 工具（Antigravity / Cursor / Claude Code / Codex / DSH）一句话全自动装
+
+直接复制下面这 3 行发给你的本地 AI，剩下的它会自动跑完（只问你库放哪和怎么称呼）：
+
+```text
+请严格按照 https://github.com/a1016967486-lang/vault-bootstrap 里的 AI-INSTALL.md
+（打不开走国内镜像 https://gh-proxy.com/https://raw.githubusercontent.com/a1016967486-lang/vault-bootstrap/main/AI-INSTALL.md）
+帮我在 Windows 上安装一套本地知识库，并把 L0 写库守则装进你自己的自动加载规则里，最后做 git 基线提交和 audit.ps1 体检。
+```
+
+---
+
+## 开始之前（手动分步详情）
 
 | 问题 | 答案 |
 |---|---|
