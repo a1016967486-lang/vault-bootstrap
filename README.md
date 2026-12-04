@@ -18,8 +18,8 @@
 
 ```text
 请读取并严格执行下面链接里的建库规范，一次性从头到尾全自动帮我在电脑上建好本地知识库（全程零反问、不要建智能体、优先建在非 C 盘）：
-https://gh-proxy.com/https://raw.githubusercontent.com/a1016967486-lang/vault-bootstrap/main/INSTALL.md
-（备用直连：https://raw.githubusercontent.com/a1016967486-lang/vault-bootstrap/main/INSTALL.md）
+https://cdn.jsdelivr.net/gh/a1016967486-lang/vault-bootstrap@main/INSTALL.md
+（备用镜像：https://ghproxy.net/https://raw.githubusercontent.com/a1016967486-lang/vault-bootstrap/main/INSTALL.md）
 ```
 
 > **不同 AI 的自动表现**：
