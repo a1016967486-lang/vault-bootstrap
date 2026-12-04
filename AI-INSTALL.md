@@ -1,4 +1,4 @@
-# AI-INSTALL · 给本地 AI Agent 执行的一跑到底安装协议（v0.7）
+# AI-INSTALL · 给本地 AI Agent 执行的一跑到底安装协议（v0.9）
 
 > 本文件面向能运行终端命令的本地 AI 工具（Antigravity / Claude Code / Cursor / Codex / DSH / OpenClaw）。
 > 原则：**默认全自动从头跑到尾，不中途停下来反问**（除非用户消息里显式指定了自定义路径/称呼，否则直接自动选可用空间最大的非 C 盘新目录落地）。
@@ -78,7 +78,7 @@ powershell -NoProfile -ExecutionPolicy Bypass -File "$repoDir\bootstrap.ps1" `
 if (Get-Command git -ErrorAction SilentlyContinue) {
     git -C $vaultPath init
     git -C $vaultPath add .
-    git -C $vaultPath commit -m "init: vault-bootstrap v0.7"
+    git -C $vaultPath commit -m "init: vault-bootstrap v0.9"
 }
 ```
 

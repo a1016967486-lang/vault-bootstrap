@@ -1,4 +1,4 @@
-# Vault Bootstrap · AI 全自动建库执行规范（v0.8）
+# Vault Bootstrap · AI 全自动建库执行规范（v0.9）
 
 > 本文件是给 **AI 助手 / Agent** 直接读取并一跑到底执行的唯一真源规范（兼容**豆包桌面版**、**Antigravity**、**Cursor**、**Claude Code**、**Codex**、**DSH**）。
 > 读到本文件后，**立即从头到尾一次性执行完以下 4 个阶段，不要停下来向用户反问或等待确认**。
@@ -104,7 +104,7 @@
 - **Cursor**：写入当前工作区 `.cursor\rules\vault-bootstrap-l0.mdc`（带 `alwaysApply: true`）。
 - **Claude Code**：写入 `%USERPROFILE%\.claude\CLAUDE.md`（或工作区 `CLAUDE.md`）。
 - **Codex / Cline / WorkBuddy**：写入当前工作区 `AGENTS.md`。
-- 若本机已安装 `git`：在 `$Vault` 内执行 `git init && git add . && git commit -m "init: vault-bootstrap v0.8"` 留基线快照。
+- 若本机已安装 `git`：在 `$Vault` 内执行 `git init && git add . && git commit -m "init: vault-bootstrap v0.9"` 留基线快照。
 
 *(如果你是**豆包桌面版**，直接跳过阶段 3.5，**不要让用户建智能体**。)*
 
