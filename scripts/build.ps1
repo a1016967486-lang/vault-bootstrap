@@ -1,4 +1,4 @@
-﻿# ===== Vault Bootstrap v0.9.1 · 构建与静态检查脚本 =====
+﻿# ===== Vault Bootstrap v1.0 · 构建与静态检查脚本 =====
 # 用法：powershell -ExecutionPolicy Bypass -File .\scripts\build.ps1 [-CheckOnly]
 # 作用：
 #   1. 从 SKILL.md + prompts/ 自动生成 QUICKSTART.md（单一真源，杜绝漂移）
@@ -11,7 +11,7 @@ param(
 
 $ErrorActionPreference = 'Stop'
 
-$CurrentVersion = 'v0.9.1'
+$CurrentVersion = 'v1.0'
 $repoRoot = (Resolve-Path (Join-Path $PSScriptRoot '..')).Path
 $utf8NoBom = New-Object System.Text.UTF8Encoding($false)
 $utf8Bom   = New-Object System.Text.UTF8Encoding($true)
@@ -300,7 +300,11 @@ $expectedFiles = @(
     'templates\03-索引页.md',
     'templates\04-日记.md',
     'templates\05-笔记规范速查.md',
-    'templates\06-入口页.md'
+    'templates\06-入口页.md',
+    'workflows\stage-1-开箱精装.md',
+    'workflows\stage-2-身份注入.md',
+    'workflows\stage-3-写厚首个项目.md',
+    'workflows\stage-4-日常循环.md'
 )
 foreach ($ef in $expectedFiles) {
     if (-not (Test-Path -LiteralPath (Join-Path $repoRoot $ef))) {
@@ -311,14 +315,18 @@ foreach ($ef in $expectedFiles) {
 # 2.6 全仓版本号一致性检查（单一真源：$CurrentVersion）
 $verEsc = [regex]::Escape($CurrentVersion)
 $versionChecks = @(
-    @{ File = 'INSTALL.md';        Pattern = "执行规范（$verEsc）";                       Desc = "标题版本号应为 $CurrentVersion" },
+    @{ File = 'INSTALL.md';        Pattern = "工作流总规范（$verEsc）";                 Desc = "标题版本号应为 $CurrentVersion" },
     @{ File = 'INSTALL.md';        Pattern = "init: vault-bootstrap $verEsc";            Desc = "git init 示例版本号应为 $CurrentVersion" },
     @{ File = 'AI-INSTALL.md';     Pattern = "安装协议（$verEsc）";                       Desc = "标题版本号应为 $CurrentVersion" },
     @{ File = 'AI-INSTALL.md';     Pattern = "init: vault-bootstrap $verEsc";            Desc = "git init 示例版本号应为 $CurrentVersion" },
-    @{ File = 'DOUBAO.md';         Pattern = "全自动建库（$verEsc";                       Desc = "标题版本号应为 $CurrentVersion" },
+    @{ File = 'DOUBAO.md';         Pattern = "工作流（$verEsc";                           Desc = "标题版本号应为 $CurrentVersion" },
     @{ File = 'DOUBAO.md';         Pattern = "@$verEsc/INSTALL\.md";                      Desc = "jsDelivr 短口令应指向 @$CurrentVersion" },
     @{ File = 'README.md';         Pattern = "\*\*$verEsc\s*·";                          Desc = "顶部版本声明应为 $CurrentVersion" },
     @{ File = 'README.md';         Pattern = "@$verEsc/INSTALL\.md";                      Desc = "jsDelivr 短口令应指向 @$CurrentVersion" },
+    @{ File = 'workflows\stage-1-开箱精装.md';     Pattern = "（$verEsc）";               Desc = "Stage 1 版本号应为 $CurrentVersion" },
+    @{ File = 'workflows\stage-2-身份注入.md';     Pattern = "（$verEsc）";               Desc = "Stage 2 版本号应为 $CurrentVersion" },
+    @{ File = 'workflows\stage-3-写厚首个项目.md'; Pattern = "（$verEsc）";               Desc = "Stage 3 版本号应为 $CurrentVersion" },
+    @{ File = 'workflows\stage-4-日常循环.md';     Pattern = "（$verEsc）";               Desc = "Stage 4 版本号应为 $CurrentVersion" },
     @{ File = 'bootstrap.ps1';     Pattern = "# ===== Vault Bootstrap $verEsc · 一键搭建"; Desc = "文件头版本号应为 $CurrentVersion" },
     @{ File = 'bootstrap.ps1';     Pattern = "===== Vault Bootstrap $verEsc · 本地知识库搭建"; Desc = "交互横幅版本号应为 $CurrentVersion" },
     @{ File = 'bootstrap.ps1';     Pattern = "tool\s*=\s*'vault-bootstrap $verEsc'";     Desc = "哨兵 tool 版本号应为 $CurrentVersion" },
@@ -360,7 +368,7 @@ if (Test-Path -LiteralPath (Join-Path $repoRoot '点我开始.bat')) {
 
 if (Test-Path -LiteralPath (Join-Path $repoRoot 'INSTALL.md')) {
     $instText = Read-Utf8 'INSTALL.md'
-    foreach ($req in @('## 阶段 1', '## 阶段 2', '## 阶段 3', '## 阶段 3.8', '## 阶段 4', 'L0 六条硬规则', '7 条自动写库触发器', '07-系统\00-总览\00-系统总览.md', '01-关于我\01-档案\事实库.md', '99-附件', '.obsidian\app.json', 'obsidian.json', 'ReparsePoint', 'macOS / Linux')) {
+    foreach ($req in @('## Stage 1', '## Stage 2', '## Stage 3', '## Stage 4', '工作流进度条', 'L0 六条硬规则', '7 条自动写库触发器', '07-系统\00-总览\00-系统总览.md', '01-关于我\01-档案\事实库.md', '06-工具\本机常用工具清单.md', '07-系统\02-磁盘清理\首次磁盘体检建议.md', '99-附件', '.obsidian\app.json', 'obsidian.json', 'ReparsePoint', 'macOS / Linux')) {
         if ($instText -notmatch [regex]::Escape($req)) {
             $errors.Add("[INSTALL.md] 缺少关键章节/要素：$req")
         }

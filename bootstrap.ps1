@@ -1,4 +1,4 @@
-﻿# ===== Vault Bootstrap v0.9.1 · 一键搭建 =====
+﻿# ===== Vault Bootstrap v1.0 · 一键搭建 =====
 # 只读扫描磁盘，只在你指定的新目录里新建文件，不触碰任何已有文件。
 # 安全承诺：本脚本不含任何删改、挪动已有文件或联网操作，可放心全文搜索检查。
 
@@ -98,7 +98,7 @@ if ([string]::IsNullOrWhiteSpace($defaultDriveStr)) { $defaultDriveStr = 'C' }
 
 if (-not $NonInteractive) {
     Write-Host ''
-    Write-Host '===== Vault Bootstrap v0.9.1 · 本地知识库搭建 =====' -ForegroundColor Cyan
+    Write-Host '===== Vault Bootstrap v1.0 · 本地知识库搭建 =====' -ForegroundColor Cyan
     Write-Host '只读扫描，只在你指定的新目录里建文件，不碰已有文件。' -ForegroundColor DarkGray
     Write-Host ''
 
@@ -280,7 +280,7 @@ if (-not $IsResume) {
     $stateJson = [ordered]@{
         vault     = $Vault
         createdAt = (Get-Date -Format 'o')
-        tool      = 'vault-bootstrap v0.9.1'
+        tool      = 'vault-bootstrap v1.0'
         files     = @(
             '00-入口\00-入口.md',
             '07-系统\01-资产地图\全盘目录职责表.md',
@@ -440,6 +440,13 @@ $entry = New-Object System.Text.StringBuilder
 [void]$entry.AppendLine('')
 [void]$entry.AppendLine('# 入口')
 [void]$entry.AppendLine('')
+[void]$entry.AppendLine('## 工作流进度（AI 读到这里就知道下一步该带我做什么）')
+[void]$entry.AppendLine('')
+[void]$entry.AppendLine('- [x] Stage 1 · 开箱建库与本机盘点')
+[void]$entry.AppendLine('- [ ] Stage 2 · 身份注入（3 句话填实身份卡与事实库）')
+[void]$entry.AppendLine('- [ ] Stage 3 · 写厚第 1 个真实项目（选 1 个活跃项目写成可交接厚档案）')
+[void]$entry.AppendLine('- [ ] Stage 4 · 日常自动循环（前 3 关全勾后自动激活）')
+[void]$entry.AppendLine('')
 [void]$entry.AppendLine('## L0 · 硬规则（日常只读这六条）')
 [void]$entry.AppendLine('')
 [void]$entry.AppendLine('1. **不碰系统盘** —— 缓存、备份、临时文件、新建项目优先落非系统盘')
@@ -490,7 +497,7 @@ $entry = New-Object System.Text.StringBuilder
 [void]$entry.AppendLine('')
 [void]$entry.AppendLine('## 这个库是怎么来的')
 [void]$entry.AppendLine('')
-[void]$entry.AppendLine('用 `vault-bootstrap` v0.9.1 生成（github.com/a1016967486-lang/vault-bootstrap）。')
+[void]$entry.AppendLine('用 `vault-bootstrap` v1.0 生成（github.com/a1016967486-lang/vault-bootstrap）。')
 [void]$entry.AppendLine('')
 [void]$entry.AppendLine('## 用久了会长什么样')
 [void]$entry.AppendLine('')

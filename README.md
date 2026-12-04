@@ -4,27 +4,29 @@
 
 用豆包引导建库，建好的笔记可以用 Obsidian 或记事本打开。初次建库可以只读扫描指定磁盘，生成一份目录清单。
 
-> **v0.9.1 · 终版（1 条 3 行短口令，所有 AI 通用，一跑到底自动建库 + 必装打开 Obsidian）**
+> **v1.0 · 4 阶段本地知识库工作流（1 条 3 行短口令，开箱精装绝非空壳，所有 AI 通用接棒）**
 >
-> 完整执行规范已托管在本仓库根目录 [`INSTALL.md`](INSTALL.md)（单一真源，随时更新）。
-> 面向大批量普通用户分发，你**只需要把下面 3 行短口令发给对方**——无论对方用**豆包桌面版**还是 **Antigravity / Cursor / Claude Code / Codex / DSH**，粘贴发送一次，零提问、零脚本、零智能体配置，自动在非 C 盘装好整套标准 9 分区知识库，并**自动静默安装、挂库且打开 Obsidian**。
+> 完整工作流规范已托管在本仓库根目录 [`INSTALL.md`](INSTALL.md)（分阶段详版见 `workflows/`）。
+> 面向普通用户分发，你**只需要把下面 3 行短口令发给对方**——无论对方用**豆包桌面版**还是 **Antigravity / Cursor / Claude Code / Codex / DSH**：
+> 1. **Stage 1（1–2 分钟自动跑完）**：自动挖取本机硬件、已装软件清单、桌面/大盘项目线索与磁盘体检，在非 C 盘建成 **15 目录 + 14 篇有肉档案/模板**，并**自动静默安装且打开 Obsidian**（第一眼就不是空壳）；
+> 2. **Stage 2（30 秒 3 句话）**→ **Stage 3（2 分钟写厚第 1 个真实项目）**→ **Stage 4（日常自动同步）**：进度记录在用户库 `00-入口\00-入口.md` 顶部的状态机里，换任何 AI 读一眼都能无缝接棒。
 >
 > 卡住了欢迎[开个 Issue](https://github.com/a1016967486-lang/vault-bootstrap/issues)，说说你当时想做什么、实际发生了什么。
 > 比「报错了」更具体的信息才有用。
 
 ---
 
-## 唯一推荐入口：把下面 3 行短口令发给你的 AI（通用 · 一跑到底）
+## 唯一推荐入口：把下面 3 行短口令发给你的 AI（4 阶段工作流 · 通用）
 
 ```text
-请读取并严格执行下面链接里的建库规范，一次性从头到尾全自动帮我在电脑上建好本地知识库并自动安装打开 Obsidian（全程零反问、不要建智能体、优先建在非 C 盘）：
-https://cdn.jsdelivr.net/gh/a1016967486-lang/vault-bootstrap@v0.9.1/INSTALL.md
+请读取并严格执行下面链接里的 4 阶段建库工作流，先一次性完成 Stage 1（自动挖取本机硬件、软件清单、项目线索与磁盘体检，建好精装知识库并自动安装打开 Obsidian），完成后在末尾直接向我发起 Stage 2 的 3 句话提问（优先建在非 C 盘、不要建智能体）：
+https://cdn.jsdelivr.net/gh/a1016967486-lang/vault-bootstrap@v1.0/INSTALL.md
 （备用镜像：https://gh-proxy.com/https://raw.githubusercontent.com/a1016967486-lang/vault-bootstrap/main/INSTALL.md）
 ```
 
 > **不同 AI 的自动表现**：
-> - **豆包桌面版**：自动用自带本机文件工具扫盘（20 秒上限防卡死）、选剩余空间最大的非 C 盘建齐 15 个标准目录 + `.obsidian` 预配置 + 7 篇规范起手文件，并**自动下载免提权静默安装 Obsidian、写入 `obsidian.json` 挂库且直接打开**，不下载未知 `.bat`、不强迫建智能体。
-> - **Antigravity / Cursor / Claude Code / Codex / DSH**：除建齐知识库外，还会自动把 L0 写库守则装进自己的常驻规则层，并做 `git init` 基线提交。
+> - **豆包桌面版**：自动完成 Stage 1（25 秒上限防卡死采集硬件/软件/项目线索/磁盘体检 → 建齐 15 目录 + `.obsidian` + 14 篇有肉档案与模板 → 免提权静默安装并打开 Obsidian），交付末尾自动抛出 Stage 2 的 3 句话把身份卡和首个项目写厚。
+> - **Antigravity / Cursor / Claude Code / Codex / DSH**：除完成 Stage 1–4 完整工作流外，还会自动把 L0 写库守则装进常驻规则层，并做 `git init` 基线提交。
 > - **纯网页 AI（无本机权限）或打不开链接的兜底**：
 >   - 离线完整口令见 [`DOUBAO.md`](DOUBAO.md)；
 >   - 离线双击工具箱：下载国内加速 ZIP（`https://gh-proxy.com/https://github.com/a1016967486-lang/vault-bootstrap/archive/refs/heads/main.zip`）解压后双击 [`点我开始.bat`](点我开始.bat)。

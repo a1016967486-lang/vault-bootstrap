@@ -1,4 +1,4 @@
-# AI-INSTALL · 给本地 AI Agent 执行的一跑到底安装协议（v0.9.1）
+# AI-INSTALL · 给本地 AI Agent 执行的 4 阶段安装协议（v1.0）
 
 > 本文件面向能运行终端命令的本地 AI 工具（Antigravity / Claude Code / Cursor / Codex / DSH / OpenClaw）。
 > 原则：**默认全自动从头跑到尾，不中途停下来反问**（除非用户消息里显式指定了自定义路径/称呼，否则直接自动选可用空间最大的非 C 盘新目录落地）。
@@ -78,19 +78,19 @@ powershell -NoProfile -ExecutionPolicy Bypass -File "$repoDir\bootstrap.ps1" `
 if (Get-Command git -ErrorAction SilentlyContinue) {
     git -C $vaultPath init
     git -C $vaultPath add .
-    git -C $vaultPath commit -m "init: vault-bootstrap v0.9.1"
+    git -C $vaultPath commit -m "init: vault-bootstrap v1.0"
 }
 ```
 
 ### 第 6 步：必装 Obsidian、自动挂库打开并运行只读体检
 
-先按 [`INSTALL.md`](INSTALL.md) 阶段 3.8 检测本机是否已装 Obsidian：未装则通过 `https://gh-proxy.com/https://github.com/obsidianmd/obsidian-releases/releases/download/v1.15.1/Obsidian-1.15.1.exe` 下载到非 C 盘执行免提权静默安装（`/S /D=<盘符>:\Obsidian`），增量将 `$vaultPath` 注册进 `%APPDATA%\obsidian\obsidian.json`（不覆盖已有库）并启动 Obsidian 打开 `$vaultPath`。然后运行只读体检：
+先按 [`INSTALL.md`](INSTALL.md) Stage 1.5 检测本机是否已装 Obsidian：未装则通过 `https://gh-proxy.com/https://github.com/obsidianmd/obsidian-releases/releases/download/v1.15.1/Obsidian-1.15.1.exe` 下载到非 C 盘执行免提权静默安装（`/S /D=<盘符>:\Obsidian`），增量将 `$vaultPath` 注册进 `%APPDATA%\obsidian\obsidian.json`（不覆盖已有库）并启动 Obsidian 打开 `$vaultPath`。然后运行只读体检：
 
 ```powershell
 powershell -NoProfile -ExecutionPolicy Bypass -File "$repoDir\audit.ps1" -Vault $vaultPath
 ```
 
-最后一次性向用户汇报 4 条结果：
+最后一次性向用户汇报 4 条结果，并在末尾按 [`INSTALL.md`](INSTALL.md) 自动发起 **Stage 2 的 3 句话提问**（填厚身份卡与首个真实项目）：
 1. 知识库最终路径与生成文件数；
 2. Obsidian 自动安装与自动打开 `$vaultPath` 状态（若受权限限制则置顶给出必装安装包路径/国内直链）；
 3. L0 写库守则已安装到的本地路径（下次开新对话自动生效）；
