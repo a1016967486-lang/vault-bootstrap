@@ -4,42 +4,30 @@
 
 用豆包引导建库，建好的笔记可以用 Obsidian 或记事本打开。初次建库可以只读扫描指定磁盘，生成一份目录清单。
 
-> **v0.7 · 批量交付竣工版（粘贴一条口令，AI 从头跑到尾零停顿自动建完）**
+> **v0.8 · 终版（1 条 3 行短口令，所有 AI 通用，一跑到底自动装完）**
 >
-> 面向大批量普通用户的最终形态：不需要你手把手引导，也不需要用户懂命令行或部署智能体——用户把一条口令发给自己的 AI，等待 1 分钟，标准 9 分区知识库自动落盘在非系统盘。
->
-> **v0.7 升级（彻底去掉中间问答，一跑到底）**：
-> - **豆包桌面版一条口令全自动（[`DOUBAO.md`](DOUBAO.md)）**：零提问、零下载脚本、零智能体配置；发一次直接自动选剩余空间最大的非 C 盘（已存在自动顺延绝不覆盖）建齐 9 分区 + 6 篇规范起手文件 + 自动自检并输出交付回执；
-> - **本地 AI Agent 一条口令全自动（[`AI-INSTALL.md`](AI-INSTALL.md)）**：面向 Antigravity / Cursor / Claude Code / Codex / DSH，自动选非 C 盘 → 拉库 → `-NonInteractive` 建库 → 装进 AI 规则层 → `git init` 留基线 → `audit.ps1` 体检，一跑到底；
-> - **纯网页 AI 离线兜底（[`点我开始.bat`](点我开始.bat) + 四件套 `.ps1`）**：无法操作本地硬盘的纯网页 AI，下载 ZIP 解压双击即可建库、脱敏交接（`handoff.ps1`）与只读体检（`audit.ps1`）。
+> 完整执行规范已托管在本仓库根目录 [`INSTALL.md`](INSTALL.md)（单一真源，随时更新）。
+> 面向大批量普通用户分发，你**只需要把下面 3 行短口令发给对方**——无论对方用**豆包桌面版**还是 **Antigravity / Cursor / Claude Code / Codex / DSH**，粘贴发送一次，零提问、零脚本、零智能体配置，约 1 分钟自动在非 C 盘装好整套标准 9 分区知识库。
 >
 > 卡住了欢迎[开个 Issue](https://github.com/a1016967486-lang/vault-bootstrap/issues)，说说你当时想做什么、实际发生了什么。
 > 比「报错了」更具体的信息才有用。
 
 ---
 
-## 三种极速入口（发给用户直接粘贴发送即可）
-
-### 入口 A：国内「豆包桌面版」（面向大批量普通用户 · 一跑到底 · 零脚本 · 零智能体）
-
-把 [`DOUBAO.md`](DOUBAO.md) 里的整段口令发给用户，让他直接粘贴到**豆包桌面版普通对话框**发送——不用回复任何中间问题，约 1 分钟自动建完。
-
-### 入口 B：本地 AI 工具（Antigravity / Cursor / Claude Code / Codex / DSH）一句话一跑到底
-
-把下面这 3 行发给本地 AI，全程自动选非 C 盘并一跑到底，零反问：
+## 唯一推荐入口：把下面 3 行短口令发给你的 AI（通用 · 一跑到底）
 
 ```text
-请严格按照 https://github.com/a1016967486-lang/vault-bootstrap 里的 AI-INSTALL.md
-（打不开走国内镜像 https://gh-proxy.com/https://raw.githubusercontent.com/a1016967486-lang/vault-bootstrap/main/AI-INSTALL.md）
-一次性从头到尾全自动帮我在 Windows 非 C 盘装好本地知识库、把 L0 写库守则装进你自己的自动加载规则、初始化 git 基线并跑完 audit.ps1 体检，中途不要向我提问。
+请读取并严格执行下面链接里的建库规范，一次性从头到尾全自动帮我在电脑上建好本地知识库（全程零反问、不要建智能体、优先建在非 C 盘）：
+https://gh-proxy.com/https://raw.githubusercontent.com/a1016967486-lang/vault-bootstrap/main/INSTALL.md
+（备用直连：https://raw.githubusercontent.com/a1016967486-lang/vault-bootstrap/main/INSTALL.md）
 ```
 
-### 入口 C：纯网页版 AI（不能碰硬盘的浏览器网页版豆包 / DeepSeek / Kimi / ChatGPT）
-
-1. 点国内加速链接下载整包 ZIP 并右键「全部解压缩」：
-   - 加速 1：`https://gh-proxy.com/https://github.com/a1016967486-lang/vault-bootstrap/archive/refs/heads/main.zip`
-   - 加速 2：`https://ghproxy.net/https://github.com/a1016967486-lang/vault-bootstrap/archive/refs/heads/main.zip`
-2. 双击解压后的 **`点我开始.bat`**（选 `1` 建库 → 把脱敏摘要贴给网页 AI；以后换 AI 选 `3` 一键脱敏交接；随时选 `4` 体检）。
+> **不同 AI 的自动表现**：
+> - **豆包桌面版**：自动用自带本机文件工具扫盘、选剩余空间最大的非 C 盘建齐 9 分区 + 6 篇规范起手文件，不下载 `.bat`、不强迫建智能体，建完普通对话直接用。
+> - **Antigravity / Cursor / Claude Code / Codex / DSH**：除建齐知识库外，还会自动把 L0 写库守则装进自己的常驻规则层，并做 `git init` 基线提交。
+> - **纯网页 AI（无本机权限）或打不开链接的兜底**：
+>   - 离线完整口令见 [`DOUBAO.md`](DOUBAO.md)；
+>   - 离线双击工具箱：下载国内加速 ZIP（`https://gh-proxy.com/https://github.com/a1016967486-lang/vault-bootstrap/archive/refs/heads/main.zip`）解压后双击 [`点我开始.bat`](点我开始.bat)。
 
 ---
 
