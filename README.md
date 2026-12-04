@@ -4,34 +4,27 @@
 
 用豆包引导建库，建好的笔记可以用 Obsidian 或记事本打开。初次建库可以只读扫描指定磁盘，生成一份目录清单。
 
-> **v0.5 · 竣工可用版（覆盖「纯国内豆包桌面版」与「本地 AI Agent 一句话全自动」双入口）**
+> **v0.6 · 正式竣工版（豆包桌面版零脚本直建 + 本地 AI 一句话全自动 + 纯网页离线工具箱）**
 >
-> 四件核心脚本（建库 / 换 AI 交接 / 装规则 / 体检）+ 零命令行双击菜单 [`点我开始.bat`](点我开始.bat) 均已通过自动化与真实知识库实测。
+> 经真实豆包桌面版用户实测迭代：豆包桌面版已自带本机文件工具，但会拦截未审查的 `.bat` 脚本；因此 **v0.6 将豆包路线升级为「零下载、零脚本、零智能体配置」的纯口令直驱**，同时保留本地 AI 自动化脚本与纯网页 AI 离线工具箱。
 >
-> **v0.5 新增（发给朋友直接抄作业）**：
-> - **纯国内豆包桌面版零门槛方案（[`DOUBAO.md`](DOUBAO.md) + [`点我开始.bat`](点我开始.bat)）**：不用梯子、不用自己找 PowerShell、不用防 `.ps1.txt` 后缀坑；国内加速链接下 ZIP 解压 → 双击 `点我开始.bat` 选 `1` 建库 / 选 `2` 自动复制「豆包专属写库守则」粘进豆包智能体 / 选 `3` 换 AI 交接；
-> - **本地 AI Agent 一句话全自动安装（[`AI-INSTALL.md`](AI-INSTALL.md)）**：面向 Antigravity / Cursor / Claude Code / Codex / DSH，把下面 3 行口令发给 AI，自动完成拉库、非交互建库、装写库守则、`git init` 留基线与体检；
-> - **`install-rules.ps1` 全生态补齐**：新增 `doubao`（豆包智能体专属守则）与 `cursor`（`.cursor/rules/vault-bootstrap-l0.mdc`）目标。
+> **v0.6 改了什么**：
+> - **豆包桌面版零门槛直建（[`DOUBAO.md`](DOUBAO.md)）**：不下载任何脚本、不碰命令行、不强迫建智能体；直接把一段标准口令发给豆包桌面版，豆包用自带本机工具自动在**非 C 盘**建齐 9 分区 + 第一屏 L0 硬规则 + 身份卡 + 项目台账 + 资产地图；以后开新对话只要让 AI 读 `00-入口\00-入口.md` 即可接续；
+> - **本地 AI Agent 一句话全自动（[`AI-INSTALL.md`](AI-INSTALL.md)）**：面向 Antigravity / Cursor / Claude Code / Codex / DSH，一句口令自动拉库、`-NonInteractive` 建库、装写库守则（支持 `antigravity` / `cursor` / `claude` / `agents`）、`git init` 留基线与 `audit.ps1` 体检；
+> - **纯网页 AI 离线兜底（[`点我开始.bat`](点我开始.bat) + 四件套 `.ps1`）**：针对无法操作本地硬盘的纯网页版 AI，解压 ZIP 双击即可建库、脱敏交接（`handoff.ps1`）与只读体检（`audit.ps1`）。
 >
 > 卡住了欢迎[开个 Issue](https://github.com/a1016967486-lang/vault-bootstrap/issues)，说说你当时想做什么、实际发生了什么。
 > 比「报错了」更具体的信息才有用。
 
 ---
 
-## 两种极速入口（按你用的 AI 选一个）
+## 三种极速入口（按你用的 AI 选一个）
 
-### 入口 A：只用国内「豆包桌面版」（零基础朋友首选，不用梯子）
+### 入口 A：国内「豆包桌面版」（零基础朋友首选 · 零下载 · 零脚本 · 不用建智能体）
 
-直接看极简图文页 [`DOUBAO.md`](DOUBAO.md)，或把下面这 **2 件事** 照着做：
+不用下任何东西、不用开黑框、不用梯子，直接打开 [`DOUBAO.md`](DOUBAO.md) 复制第一步里的那段口令发给**豆包桌面版**，豆包会直接用自带工具帮你把标准 9 分区知识库建在非 C 盘，建完在普通对话里就能一直用。
 
-1. **点国内加速链接下载工具包 ZIP 并右键「全部解压缩」**：
-   - 加速 1：`https://gh-proxy.com/https://github.com/a1016967486-lang/vault-bootstrap/archive/refs/heads/main.zip`
-   - 加速 2：`https://ghproxy.net/https://github.com/a1016967486-lang/vault-bootstrap/archive/refs/heads/main.zip`
-2. **解压后双击 `点我开始.bat`**（选 `1` 建库 → 把末尾摘要贴给豆包桌面版；再选 `2` 选豆包，把自动复制的守则粘进豆包「创建智能体」即可）。
-
-> 想让豆包一步步带着做？直接把 [`DOUBAO.md`](DOUBAO.md) 第一步里的那段口令复制发给豆包桌面版就行。
-
-### 入口 B：用本地 AI 工具（Antigravity / Cursor / Claude Code / Codex / DSH）一句话全自动装
+### 入口 B：本地 AI 工具（Antigravity / Cursor / Claude Code / Codex / DSH）一句话全自动
 
 直接复制下面这 3 行发给你的本地 AI，剩下的它会自动跑完（只问你库放哪和怎么称呼）：
 
@@ -40,6 +33,13 @@
 （打不开走国内镜像 https://gh-proxy.com/https://raw.githubusercontent.com/a1016967486-lang/vault-bootstrap/main/AI-INSTALL.md）
 帮我在 Windows 上安装一套本地知识库，并把 L0 写库守则装进你自己的自动加载规则里，最后做 git 基线提交和 audit.ps1 体检。
 ```
+
+### 入口 C：纯网页版 AI（不能碰硬盘的浏览器网页版豆包 / DeepSeek / Kimi / ChatGPT）
+
+1. 点国内加速链接下载整包 ZIP 并右键「全部解压缩」：
+   - 加速 1：`https://gh-proxy.com/https://github.com/a1016967486-lang/vault-bootstrap/archive/refs/heads/main.zip`
+   - 加速 2：`https://ghproxy.net/https://github.com/a1016967486-lang/vault-bootstrap/archive/refs/heads/main.zip`
+2. 双击解压后的 **`点我开始.bat`**（选 `1` 建库 → 把脱敏摘要贴给网页 AI；以后换 AI 选 `3` 一键脱敏交接；随时选 `4` 体检）。
 
 ---
 

@@ -207,11 +207,11 @@ switch ($Target) {
         $doubaoHeader = "你是我的本地 Markdown 知识库搭档。你无法直接修改我的硬盘文件，所以我做完事后，请按下面规则直接给我可复制粘贴的 Markdown 增量片段，并明确告诉我该放进哪个路径。`n`n"
         Set-Clipboard -Value ($doubaoHeader + $ruleBody)
         Write-Host ''
-        Write-Host '===== 豆包桌面版专属「写库守则」已复制到剪贴板 =====' -ForegroundColor Green
-        Write-Host '接下来在豆包桌面版里做这 2 步就永久生效：' -ForegroundColor Cyan
-        Write-Host '  1. 打开豆包桌面版 → 左侧点「创建智能体」（名字填：我的知识库管家）' -ForegroundColor White
-        Write-Host '  2. 在「设定/指令」框里按 Ctrl+V 粘贴，保存即可' -ForegroundColor White
-        Write-Host '  提示：以后要把某个项目进度交给豆包或换别的 AI，运行 handoff.ps1（或点我开始.bat 选 3）即可一键脱敏打包！' -ForegroundColor DarkGray
+        Write-Host '===== 豆包/网页 AI「写库守则」已复制到剪贴板 =====' -ForegroundColor Green
+        Write-Host '使用方式（二选一，不需要强制建智能体）：' -ForegroundColor Cyan
+        Write-Host '  · 最简单：开新对话时直接按 Ctrl+V 发给豆包（或让豆包直接读 00-入口\00-入口.md）' -ForegroundColor White
+        Write-Host '  · 可选进阶：在豆包桌面版「创建智能体」的指令框里粘贴保存，省去每次发规则' -ForegroundColor White
+        Write-Host '  提示：以后换别的 AI 时运行 handoff.ps1（或点我开始.bat 选 3）即可一键脱敏交接！' -ForegroundColor DarkGray
     }
     'clipboard' {
         Set-Clipboard -Value $ruleBody
