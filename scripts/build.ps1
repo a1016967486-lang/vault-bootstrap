@@ -1,4 +1,4 @@
-﻿# ===== Vault Bootstrap v0.9 · 构建与静态检查脚本 =====
+﻿# ===== Vault Bootstrap v0.9.1 · 构建与静态检查脚本 =====
 # 用法：powershell -ExecutionPolicy Bypass -File .\scripts\build.ps1 [-CheckOnly]
 # 作用：
 #   1. 从 SKILL.md + prompts/ 自动生成 QUICKSTART.md（单一真源，杜绝漂移）
@@ -11,7 +11,7 @@ param(
 
 $ErrorActionPreference = 'Stop'
 
-$CurrentVersion = 'v0.9'
+$CurrentVersion = 'v0.9.1'
 $repoRoot = (Resolve-Path (Join-Path $PSScriptRoot '..')).Path
 $utf8NoBom = New-Object System.Text.UTF8Encoding($false)
 $utf8Bom   = New-Object System.Text.UTF8Encoding($true)
@@ -316,7 +316,9 @@ $versionChecks = @(
     @{ File = 'AI-INSTALL.md';     Pattern = "安装协议（$verEsc）";                       Desc = "标题版本号应为 $CurrentVersion" },
     @{ File = 'AI-INSTALL.md';     Pattern = "init: vault-bootstrap $verEsc";            Desc = "git init 示例版本号应为 $CurrentVersion" },
     @{ File = 'DOUBAO.md';         Pattern = "全自动建库（$verEsc";                       Desc = "标题版本号应为 $CurrentVersion" },
+    @{ File = 'DOUBAO.md';         Pattern = "@$verEsc/INSTALL\.md";                      Desc = "jsDelivr 短口令应指向 @$CurrentVersion" },
     @{ File = 'README.md';         Pattern = "\*\*$verEsc\s*·";                          Desc = "顶部版本声明应为 $CurrentVersion" },
+    @{ File = 'README.md';         Pattern = "@$verEsc/INSTALL\.md";                      Desc = "jsDelivr 短口令应指向 @$CurrentVersion" },
     @{ File = 'bootstrap.ps1';     Pattern = "# ===== Vault Bootstrap $verEsc · 一键搭建"; Desc = "文件头版本号应为 $CurrentVersion" },
     @{ File = 'bootstrap.ps1';     Pattern = "===== Vault Bootstrap $verEsc · 本地知识库搭建"; Desc = "交互横幅版本号应为 $CurrentVersion" },
     @{ File = 'bootstrap.ps1';     Pattern = "tool\s*=\s*'vault-bootstrap $verEsc'";     Desc = "哨兵 tool 版本号应为 $CurrentVersion" },
@@ -358,7 +360,7 @@ if (Test-Path -LiteralPath (Join-Path $repoRoot '点我开始.bat')) {
 
 if (Test-Path -LiteralPath (Join-Path $repoRoot 'INSTALL.md')) {
     $instText = Read-Utf8 'INSTALL.md'
-    foreach ($req in @('## 阶段 1', '## 阶段 2', '## 阶段 3', '## 阶段 4', 'L0 六条硬规则', '7 条自动写库触发器', '07-系统\00-总览\00-系统总览.md', '01-关于我\01-档案\事实库.md', '99-附件', '.obsidian\app.json', 'ReparsePoint', 'macOS / Linux')) {
+    foreach ($req in @('## 阶段 1', '## 阶段 2', '## 阶段 3', '## 阶段 3.8', '## 阶段 4', 'L0 六条硬规则', '7 条自动写库触发器', '07-系统\00-总览\00-系统总览.md', '01-关于我\01-档案\事实库.md', '99-附件', '.obsidian\app.json', 'obsidian.json', 'ReparsePoint', 'macOS / Linux')) {
         if ($instText -notmatch [regex]::Escape($req)) {
             $errors.Add("[INSTALL.md] 缺少关键章节/要素：$req")
         }

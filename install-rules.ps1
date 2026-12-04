@@ -1,4 +1,4 @@
-﻿# ===== Vault Bootstrap v0.9 · 一键安装写库守则 =====
+﻿# ===== Vault Bootstrap v0.9.1 · 一键安装写库守则 =====
 # 把「L0 硬规则 + 自动写库触发守则」写入你本地 AI 工具的自动加载层（或复制到剪贴板给豆包桌面版），
 # 让 AI 以后每次开新对话自动生效，干完活自觉同步你的知识库。
 # 安全承诺：绝不覆盖已有规则文件（目标已存在时写到旁边 .new），不删改任何旧文件，不联网。
@@ -107,7 +107,7 @@ if ([string]::IsNullOrWhiteSpace($Vault)) {
         $Vault = $detected
     } else {
         Write-Host ''
-        Write-Host '===== Vault Bootstrap v0.9 · 一键安装写库守则 =====' -ForegroundColor Cyan
+        Write-Host '===== Vault Bootstrap v0.9.1 · 一键安装写库守则 =====' -ForegroundColor Cyan
         Write-Host '把写库守则装进 AI 的自动加载层（不覆盖已有文件，存在则写 .new）。' -ForegroundColor DarkGray
         Write-Host ''
         $hint = if ($detected) { "（回车默认：$detected）" } else { '（如 D:\我的知识库）' }

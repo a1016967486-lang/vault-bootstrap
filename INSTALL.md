@@ -1,4 +1,4 @@
-# Vault Bootstrap · AI 全自动建库执行规范（v0.9）
+# Vault Bootstrap · AI 全自动建库执行规范（v0.9.1）
 
 > 本文件是给 **AI 助手 / Agent** 直接读取并一跑到底执行的唯一真源规范（兼容**豆包桌面版**、**Antigravity**、**Cursor**、**Claude Code**、**Codex**、**DSH**）。
 > 读到本文件后，**立即从头到尾一次性执行完以下 4 个阶段，不要停下来向用户反问或等待确认**。
@@ -10,7 +10,7 @@
 1. **零提问、一跑到底**：除非用户首条消息里已经指定了自定义路径或称呼，否则直接按下方默认策略连续执行完所有阶段，最后一次性输出交付回执。
 2. **绝不删改任何已有文件**：只允许向**尚不存在的新目录**写入；若目标目录已存在，自动顺延 `_2` / `_3` 绝不覆盖。
 3. **优先非 C 盘**：自动挑选**可用空间最大的非 C 盘**（D/E/F/G...），绝不擅自建在 `C:\Users\...\Documents`（仅当电脑只有 C 盘时才放 `%USERPROFILE%\我的知识库`）。
-4. **绝不让用户下载未知 `.bat` / `.ps1`、绝不提权、绝不强迫创建智能体**：全程优先使用你自带的本机只读扫描与新建目录/文件工具完成。
+4. **绝不让用户下载未知 `.bat` / `.ps1`、绝不提权、绝不强迫创建智能体**：全程优先使用你自带的本机只读扫描与新建目录/文件工具完成；**官方软件仅授权自动下载并免提权静默安装 Obsidian（必选项）**。
 5. **禁止编造填充**：不知道的个人信息一律写「暂未明确」。
 
 ---
@@ -23,11 +23,11 @@
 
 ---
 
-## 阶段 1：只读扫盘与自动选址
+## 阶段 1：只读扫盘与自动选址（总耗时上限 20 秒）
 
-1. 只读获取本机所有磁盘盘符、总容量与可用空间，并按以下防超时边界统计目录体积（无权限或单个目录扫描超过 10 秒直接跳过并标「略过」，严禁提权）：
+1. 只读获取本机所有磁盘盘符、总容量与可用空间，并按以下防超时边界统计目录体积（无权限或**单个目录扫描超过 5 秒**立即停止该目录统计并标「大型目录（略过细扫）」，整个阶段 1 超过 20 秒直接收尾，严禁提权）：
    - **C 盘**：**只扫描当前用户目录（`%USERPROFILE%`）下的一级目录**，跳过 `AppData`、`Windows`、`Program Files`、`ProgramData`（绝不整盘递归扫 C 盘）；
-   - **非 C 盘（`D:`–`Z:`）**：只读统计一级目录（按占用取前 15，记录体积 + 最近修改日期），显式跳过软链/挂载点（`ReparsePoint`）、`$RECYCLE.BIN`、`System Volume Information`、`node_modules`、`.git`。
+   - **非 C 盘（`D:`–`Z:`）**：只读统计一级目录（按占用取前 15，记录体积 + 最近修改日期），显式跳过软链/挂载点（`ReparsePoint`）、`$RECYCLE.BIN`、`System Volume Information`、`WindowsApps`、`node_modules`、`.git`；遇到 `WeGameApps`、`SteamLibrary`、`Program Files`、`Program Files (x86)` 等大型游戏/软件目录若 5 秒内未统计完直接标「大型软件/游戏目录」跳过，绝不硬等。
 2. 自动确定知识库路径 `$Vault`：
    - 若用户指定了路径 → 使用用户路径；
    - 否则在所有可用空间 > 1 GB 的非 C 盘（`D:`–`Z:`）中选**剩余空间最大**的盘，定为 `<盘符>:\我的知识库`（仅 C 盘时用 `%USERPROFILE%\我的知识库`）；
@@ -118,17 +118,40 @@
 - **Cursor**：写入当前工作区 `.cursor\rules\vault-bootstrap-l0.mdc`（带 `alwaysApply: true`）。
 - **Claude Code**：写入 `%USERPROFILE%\.claude\CLAUDE.md`（或工作区 `CLAUDE.md`）。
 - **Codex / Cline / WorkBuddy**：写入当前工作区 `AGENTS.md`。
-- 若本机已安装 `git`：在 `$Vault` 内执行 `git init && git add . && git commit -m "init: vault-bootstrap v0.9"` 留基线快照。
+- 若本机已安装 `git`：在 `$Vault` 内执行 `git init && git add . && git commit -m "init: vault-bootstrap v0.9.1"` 留基线快照。
 
 *(如果你是**豆包桌面版**，直接跳过阶段 3.5，**不要让用户建智能体**。)*
 
 ---
 
+## 阶段 3.8：必装 Obsidian 并自动挂库打开（全平台必执行，不可降级为「可选」）
+
+**目标：让人人开箱即用 Obsidian，不需要手动找官网、不需要手动选文件夹。**
+
+1. **先检测是否已安装 Obsidian**：
+   - Windows：依次检查注册表卸载项（`HKCU:\Software\Microsoft\Windows\CurrentVersion\Uninstall\*` 与 `HKLM:\...` 中 `DisplayName -like '*Obsidian*'`）、开始菜单 `Obsidian.lnk`，以及 `%LOCALAPPDATA%\Programs\obsidian\Obsidian.exe`、`%LOCALAPPDATA%\Obsidian\Obsidian.exe`、`<$Vault所在盘>:\Obsidian\Obsidian.exe`；
+   - macOS：检查 `/Applications/Obsidian.app`。
+   - 若已安装，记下可执行路径并直接跳到第 3 步。
+2. **未安装则自动下载并免提权静默安装（Windows）**：
+   - 国内加速直链（失败回退 GitHub 官方源）：`https://gh-proxy.com/https://github.com/obsidianmd/obsidian-releases/releases/download/v1.15.1/Obsidian-1.15.1.exe`
+   - 下载到 **非 C 盘** 路径（如 `<$Vault所在盘>:\Obsidian-1.15.1.exe`，仅 C 盘时放 `%USERPROFILE%\Downloads\Obsidian-1.15.1.exe`），确认文件大于 50 MB；
+   - 执行用户级静默安装（NSIS 免管理员权限、绝不提权）：`& "<安装包路径>" /S /D=<$Vault所在盘>:\Obsidian`（注意 `/D=` 必须放最后且路径不带空格与引号；仅 C 盘时直接 `& "<安装包路径>" /S`）；
+   - 若直下失败且本机可用 `winget`，回退 `winget install --id Obsidian.Obsidian -e --silent --accept-source-agreements --accept-package-agreements`；
+   - 安装结束后确认 `Obsidian.exe` 已落盘存在。
+3. **自动把 `$Vault` 注册进 Obsidian 并直接打开**：
+   - 读取 `%APPDATA%\obsidian\obsidian.json`（macOS 为 `~/Library/Application Support/obsidian/obsidian.json`；文件不存在则新建 `{"vaults":{}}`）；
+   - **绝不覆盖已有其他仓库**：若 `vaults` 中尚无 `path` 等于 `$Vault` 的条目，增量写入一条 16 位随机小写十六进制 key：`{"path": "<$Vault>", "ts": <当前毫秒时间戳>, "open": true}`，以 UTF-8 无 BOM 写回；
+   - 启动 `Obsidian.exe`，让用户直接看到已经打开的 `$Vault` 界面。
+4. **权限受限时的兜底（仍按必装交付）**：
+   - 仅当当前 AI 沙箱策略禁止下载或执行 `.exe` 时，必须如实说明原因，优先把已下载的安装包本机路径（或国内加速直链）置顶标注为 **「必做最后一步：双击安装 Obsidian（约 10 秒，免管理员权限）」**，并说明已提前完成 `obsidian.json` 挂库，装完打开即可直接进入 `$Vault`。
+
+---
+
 ## 阶段 4：自检并输出最终交付回执
 
-1. 自检确认：全部 15 个目录、`.obsidian` 3 份配置与 7 篇 `.md` 均已落盘、每篇恰好 1 个 H1、frontmatter `title` 与文件名一致、0 混排、0 断链。
+1. 自检确认：全部 15 个目录、`.obsidian` 3 份配置与 7 篇 `.md` 均已落盘、每篇恰好 1 个 H1、frontmatter `title` 与文件名一致、0 混排、0 断链，且已完成 Obsidian 检测/安装与 `obsidian.json` 挂库。
 2. 一次性向用户汇报（控制在 15 行以内，直接给数字，不客套）：
    - **知识库路径**：`$Vault`（已建 15 个目录 + `.obsidian` 预配置 / 7 篇规范笔记，0 混排、0 断链）
+   - **Obsidian 状态（必装）**：汇报已自动装好的路径并已自动打开 `$Vault`（若受沙箱限制未能执行 `.exe`，置顶给出安装包路径/国内直链与「双击安装，装完即自动进入 `$Vault`」必做提示）
    - **磁盘概览**：各盘可用空间 + 占空间前 3 的目录（仅报数字）
-   - **怎么用**：以后开新对话或换任何 AI，只要说一句「先读 `$Vault\00-入口\00-入口.md`」即可接续干活，**不需要配置智能体**
-   - **可选图形工具**：可免费安装 Obsidian 查看双链与目录树（国内加速下载：`https://gh-proxy.com/https://github.com/obsidianmd/obsidian-releases/releases/download/v1.15.1/Obsidian-1.15.1.exe`），装完选「打开本地仓库」指向 `$Vault` 即可。
+   - **怎么用**：以后开新对话或换任何 AI，只要说一句「先读 `$Vault\00-入口\00-入口.md`」即可接续干活，**不需要配置智能体**。

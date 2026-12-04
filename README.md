@@ -4,10 +4,10 @@
 
 用豆包引导建库，建好的笔记可以用 Obsidian 或记事本打开。初次建库可以只读扫描指定磁盘，生成一份目录清单。
 
-> **v0.9 · 终版（1 条 3 行短口令，所有 AI 通用，一跑到底自动装完）**
+> **v0.9.1 · 终版（1 条 3 行短口令，所有 AI 通用，一跑到底自动建库 + 必装打开 Obsidian）**
 >
 > 完整执行规范已托管在本仓库根目录 [`INSTALL.md`](INSTALL.md)（单一真源，随时更新）。
-> 面向大批量普通用户分发，你**只需要把下面 3 行短口令发给对方**——无论对方用**豆包桌面版**还是 **Antigravity / Cursor / Claude Code / Codex / DSH**，粘贴发送一次，零提问、零脚本、零智能体配置，约 1 分钟自动在非 C 盘装好整套标准 9 分区知识库。
+> 面向大批量普通用户分发，你**只需要把下面 3 行短口令发给对方**——无论对方用**豆包桌面版**还是 **Antigravity / Cursor / Claude Code / Codex / DSH**，粘贴发送一次，零提问、零脚本、零智能体配置，自动在非 C 盘装好整套标准 9 分区知识库，并**自动静默安装、挂库且打开 Obsidian**。
 >
 > 卡住了欢迎[开个 Issue](https://github.com/a1016967486-lang/vault-bootstrap/issues)，说说你当时想做什么、实际发生了什么。
 > 比「报错了」更具体的信息才有用。
@@ -17,13 +17,13 @@
 ## 唯一推荐入口：把下面 3 行短口令发给你的 AI（通用 · 一跑到底）
 
 ```text
-请读取并严格执行下面链接里的建库规范，一次性从头到尾全自动帮我在电脑上建好本地知识库（全程零反问、不要建智能体、优先建在非 C 盘）：
-https://cdn.jsdelivr.net/gh/a1016967486-lang/vault-bootstrap@main/INSTALL.md
+请读取并严格执行下面链接里的建库规范，一次性从头到尾全自动帮我在电脑上建好本地知识库并自动安装打开 Obsidian（全程零反问、不要建智能体、优先建在非 C 盘）：
+https://cdn.jsdelivr.net/gh/a1016967486-lang/vault-bootstrap@v0.9.1/INSTALL.md
 （备用镜像：https://gh-proxy.com/https://raw.githubusercontent.com/a1016967486-lang/vault-bootstrap/main/INSTALL.md）
 ```
 
 > **不同 AI 的自动表现**：
-> - **豆包桌面版**：自动用自带本机文件工具扫盘（C 盘仅扫用户目录防超时）、选剩余空间最大的非 C 盘建齐 15 个标准目录 + `.obsidian` 预配置 + 7 篇规范起手文件，不下载 `.bat`、不强迫建智能体，建完普通对话直接用。
+> - **豆包桌面版**：自动用自带本机文件工具扫盘（20 秒上限防卡死）、选剩余空间最大的非 C 盘建齐 15 个标准目录 + `.obsidian` 预配置 + 7 篇规范起手文件，并**自动下载免提权静默安装 Obsidian、写入 `obsidian.json` 挂库且直接打开**，不下载未知 `.bat`、不强迫建智能体。
 > - **Antigravity / Cursor / Claude Code / Codex / DSH**：除建齐知识库外，还会自动把 L0 写库守则装进自己的常驻规则层，并做 `git init` 基线提交。
 > - **纯网页 AI（无本机权限）或打不开链接的兜底**：
 >   - 离线完整口令见 [`DOUBAO.md`](DOUBAO.md)；
