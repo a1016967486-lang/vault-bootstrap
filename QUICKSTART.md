@@ -239,9 +239,8 @@
 
 ### 1. 下载整套工具包 ZIP 并解压（不用梯子）
 
-点下面任一个国内加速链接下载，下完右键 ZIP 选「全部解压缩」：
-- 国内加速 1：https://gh-proxy.com/https://github.com/a1016967486-lang/vault-bootstrap/archive/refs/heads/main.zip
-- 国内加速 2：https://ghproxy.net/https://github.com/a1016967486-lang/vault-bootstrap/archive/refs/heads/main.zip
+点下面链接下载，下完右键 ZIP 选「全部解压缩」：
+- 国内加速：https://gh-proxy.com/https://github.com/a1016967486-lang/vault-bootstrap/archive/refs/heads/main.zip
 - GitHub 原链：https://github.com/a1016967486-lang/vault-bootstrap/archive/refs/heads/main.zip
 
 （不放心的话，解压后可以用记事本打开 `bootstrap.ps1` 搜一下 Remove、del、robocopy，确认一个都没有再跑。）

@@ -256,9 +256,12 @@ $dirs = @(
     '00-入口',
     '01-关于我\00-身份卡',
     '01-关于我\01-档案',
+    '02-日记',
+    '03-生活',
     '04-思考',
-    '05-项目',
+    '05-项目\00-项目台账',
     '06-工具',
+    '07-系统\00-总览',
     '07-系统\01-资产地图',
     '07-系统\02-磁盘清理',
     '07-系统\03-模板',
@@ -472,11 +475,13 @@ $entry = New-Object System.Text.StringBuilder
 [void]$entry.AppendLine('## 库的结构')
 [void]$entry.AppendLine('')
 [void]$entry.AppendLine('- `00-入口/` —— 你在这里')
-[void]$entry.AppendLine('- `01-关于我/` —— 身份卡、档案')
+[void]$entry.AppendLine('- `01-关于我/` —— 身份卡、档案、事实库')
+[void]$entry.AppendLine('- `02-日记/` —— 日常记录')
+[void]$entry.AppendLine('- `03-生活/` —— 居家与生活资料')
 [void]$entry.AppendLine('- `04-思考/` —— 想清楚的事')
-[void]$entry.AppendLine('- `05-项目/` —— 每个项目一个文件夹')
+[void]$entry.AppendLine('- `05-项目/` —— 每个项目一个文件夹（含 `00-项目台账`）')
 [void]$entry.AppendLine('- `06-工具/` —— 软件怎么用、装在哪')
-[void]$entry.AppendLine('- `07-系统/` —— 盘符索引、清理方案、模板')
+[void]$entry.AppendLine('- `07-系统/` —— 系统总览、盘符索引、清理方案、模板')
 [void]$entry.AppendLine('- `08-归档/` —— 流水、历史')
 [void]$entry.AppendLine('- `09-收件箱/` —— 还没想好放哪的，先扔这')
 [void]$entry.AppendLine('- `99-附件/` —— 粘贴的图片自动进这里')

@@ -19,11 +19,11 @@
 ```text
 请读取并严格执行下面链接里的建库规范，一次性从头到尾全自动帮我在电脑上建好本地知识库（全程零反问、不要建智能体、优先建在非 C 盘）：
 https://cdn.jsdelivr.net/gh/a1016967486-lang/vault-bootstrap@main/INSTALL.md
-（备用镜像：https://ghproxy.net/https://raw.githubusercontent.com/a1016967486-lang/vault-bootstrap/main/INSTALL.md）
+（备用镜像：https://gh-proxy.com/https://raw.githubusercontent.com/a1016967486-lang/vault-bootstrap/main/INSTALL.md）
 ```
 
 > **不同 AI 的自动表现**：
-> - **豆包桌面版**：自动用自带本机文件工具扫盘、选剩余空间最大的非 C 盘建齐 9 分区 + 6 篇规范起手文件，不下载 `.bat`、不强迫建智能体，建完普通对话直接用。
+> - **豆包桌面版**：自动用自带本机文件工具扫盘（C 盘仅扫用户目录防超时）、选剩余空间最大的非 C 盘建齐 15 个标准目录 + `.obsidian` 预配置 + 7 篇规范起手文件，不下载 `.bat`、不强迫建智能体，建完普通对话直接用。
 > - **Antigravity / Cursor / Claude Code / Codex / DSH**：除建齐知识库外，还会自动把 L0 写库守则装进自己的常驻规则层，并做 `git init` 基线提交。
 > - **纯网页 AI（无本机权限）或打不开链接的兜底**：
 >   - 离线完整口令见 [`DOUBAO.md`](DOUBAO.md)；
@@ -54,7 +54,7 @@ https://raw.githubusercontent.com/a1016967486-lang/vault-bootstrap/main/bootstra
 
 ```
 https://gh-proxy.com/https://raw.githubusercontent.com/a1016967486-lang/vault-bootstrap/main/bootstrap.ps1
-https://ghproxy.net/https://raw.githubusercontent.com/a1016967486-lang/vault-bootstrap/main/bootstrap.ps1
+https://cdn.jsdelivr.net/gh/a1016967486-lang/vault-bootstrap@main/bootstrap.ps1
 ```
 
 2. 打开引导词页面，按 `Ctrl+A` 全选、`Ctrl+C` 复制，粘给豆包（引导词不用读，发给它就行）：
@@ -67,7 +67,7 @@ https://github.com/a1016967486-lang/vault-bootstrap/blob/main/QUICKSTART.md
 
 ```
 https://gh-proxy.com/https://raw.githubusercontent.com/a1016967486-lang/vault-bootstrap/main/QUICKSTART.md
-https://ghproxy.net/https://raw.githubusercontent.com/a1016967486-lang/vault-bootstrap/main/QUICKSTART.md
+https://cdn.jsdelivr.net/gh/a1016967486-lang/vault-bootstrap@main/QUICKSTART.md
 ```
 
 ### 第二步：在 PowerShell 里跑 `bootstrap.ps1`

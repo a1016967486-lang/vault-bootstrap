@@ -223,6 +223,12 @@ foreach ($mf in $mdFiles) {
     if ($raw -match '06-工具[/\\]01-资产地图') {
         $errors.Add("[$rel] 残留错误路径 06-工具/01-资产地图（应为 07-系统/01-资产地图）")
     }
+    if ($raw -match '07-系统[/\\]00-系统总览\.md') {
+        $errors.Add("[$rel] 残留混排路径 07-系统/00-系统总览.md（应为 07-系统/00-总览/00-系统总览.md）")
+    }
+    if ($raw -match 'ghproxy\.net') {
+        $errors.Add("[$rel] 残留已失效镜像 ghproxy.net（应替换为 gh-proxy.com 或 cdn.jsdelivr.net）")
+    }
     if ($raw -match '九个 prompt') {
         $errors.Add("[$rel] 残留过时计数「九个 prompt」（应为十二个）")
     }
@@ -352,7 +358,7 @@ if (Test-Path -LiteralPath (Join-Path $repoRoot '点我开始.bat')) {
 
 if (Test-Path -LiteralPath (Join-Path $repoRoot 'INSTALL.md')) {
     $instText = Read-Utf8 'INSTALL.md'
-    foreach ($req in @('## 阶段 1', '## 阶段 2', '## 阶段 3', '## 阶段 4', 'L0 六条硬规则', '7 条自动写库触发器')) {
+    foreach ($req in @('## 阶段 1', '## 阶段 2', '## 阶段 3', '## 阶段 4', 'L0 六条硬规则', '7 条自动写库触发器', '07-系统\00-总览\00-系统总览.md', '01-关于我\01-档案\事实库.md', '99-附件', '.obsidian\app.json', 'ReparsePoint', 'macOS / Linux')) {
         if ($instText -notmatch [regex]::Escape($req)) {
             $errors.Add("[INSTALL.md] 缺少关键章节/要素：$req")
         }
