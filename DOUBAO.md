@@ -1,4 +1,4 @@
-# 豆包桌面版 · 4 阶段本地知识库工作流（v1.0.3 · 开箱精装版）
+# 豆包桌面版 · 4 阶段本地知识库工作流（v1.0.4 · 开箱精装版）
 
 > **粘贴 3 行短口令 → 回车 → 约 1–2 分钟自动建成「有肉精装库」并自动装好打开 Obsidian → 顺手回 3 句话填厚身份卡与首个项目。**
 > 告别空壳！零脚本、零命令行、不用梯子、不用建智能体。
@@ -9,7 +9,7 @@
 
 ```text
 请读取并严格执行下面链接里的 4 阶段建库工作流，先一次性完成 Stage 1（自动挖取本机硬件、软件清单、项目线索与磁盘体检，建好精装知识库并自动安装打开 Obsidian），完成后在末尾直接向我发起 Stage 2 的 3 句话提问（优先建在非 C 盘、不要建智能体）：
-https://cdn.jsdelivr.net/gh/a1016967486-lang/vault-bootstrap@v1.0.3/INSTALL.md
+https://cdn.jsdelivr.net/gh/a1016967486-lang/vault-bootstrap@v1.0.4/INSTALL.md
 （备用镜像：https://gh-proxy.com/https://raw.githubusercontent.com/a1016967486-lang/vault-bootstrap/main/INSTALL.md）
 ```
 
@@ -21,7 +21,7 @@ https://cdn.jsdelivr.net/gh/a1016967486-lang/vault-bootstrap@v1.0.3/INSTALL.md
 
 ```text
 请你用自带的本机只读扫描与新建文件能力，按「4 阶段本地知识库工作流」帮我在电脑上建一套**绝非空壳的精装 Markdown 知识库**，并**自动安装且打开官方软件 Obsidian（必选项，免提权）**。
-Stage 1 全程**不要停下来反问、不要让我下载未知脚本或双击 .bat、不要让我建智能体、不要提权、绝不删改已有文件**；Stage 1 全部落盘并打开 Obsidian 后，再在回复末尾向我抛出 Stage 2 的 3 句话激活问题。
+Stage 1 全程**只在当前设备执行（严禁擅自远程切到其他在线设备）、不要停下来反问、不要让我下载未知脚本或双击 .bat、不要让我建智能体、不要提权、绝不删改已有文件**；Stage 1 全部落盘并确认 Obsidian 状态后，再在回复末尾提示已有库是否合并并抛出 Stage 2 的 3 句话激活问题。
 
 【Stage 1 · 1.1 快速只读采集本机 4 类真实干货（总耗时上限 25 秒）】
 1. 硬件与系统画像：读取 OS 版本、CPU、内存总量（GB）、显卡型号（过滤 `Virtual Display` 虚拟显卡）与各盘总容量/可用空间。
@@ -49,7 +49,7 @@ Stage 1 全程**不要停下来反问、不要让我下载未知脚本或双击 
 
 【Stage 1 · 1.4 必装原生版 Obsidian 并自动打开（多路接力 · 绝不跳过）】
 1. 检测注册表卸载项、桌面/开始菜单 `.lnk`、`%APPDATA%\obsidian\obsidian.json` 与常见路径是否已装 Obsidian（兼容绿色版）。
-2. 先将新库路径增量写入 `%APPDATA%\obsidian\obsidian.json`（保留已有其他库不覆盖，新增 `"open": true`）；若已装直接启动打开。
+2. 将新库路径增量写入 `%APPDATA%\obsidian\obsidian.json`（保留已有其他库及原有 `open` 状态绝不覆盖；若本机已有旧库则新库写 `"open": false` 绝不顶替原库窗口，并在交付结尾提示「是否需要将新库合并进原知识库，还是独立使用」）；若无旧库且已装 Obsidian 则直接启动打开。
 3. 若未装，由你自主多路接力装好 **Windows 原生版 `.exe`**（严禁安卓模拟器版）：优先 `winget` → 其次你主动联网寻找当前最快的国内原生 Windows `.exe` 高速镜像/下载源（单路 15 秒测速 < 300 KB/s 立刻换下一路，绝不死等），下完免提权静默安装 `/S /D=<知识库所在盘>:\Obsidian`（仅 C 盘用 `/S`）后启动打开。仅当所有自动通道均失败时，给出原生官方下载页 `https://obsidian.md/download` 并**停在这一关等我装好回一句「装好了」**再验证打开进入 Stage 2。
 
 【Stage 1 汇报 + 自动发起 Stage 2】

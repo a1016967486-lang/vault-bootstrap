@@ -1,4 +1,4 @@
-# Vault Bootstrap · 4 阶段本地知识库工作流总规范（v1.0.3）
+# Vault Bootstrap · 4 阶段本地知识库工作流总规范（v1.0.4）
 
 > 本文件是给 **AI 助手 / Agent** 直接读取执行的唯一真源规范（兼容**豆包桌面版**、**Antigravity**、**Cursor**、**Claude Code**、**Codex**、**DSH**）。
 > 本规范采用 **「本地状态驱动的 4 阶段工作流」**：
@@ -12,7 +12,7 @@
 ## 全局红线（必须严格遵守）
 
 1. **Stage 1 零反问、一跑到底，但绝不交付空壳**：除非用户首条消息已指定自定义路径或称呼，否则直接按默认策略一次性跑完 Stage 1（含本机真干货提取 + 必装打开 Obsidian），交付末尾再自动发起 Stage 2 的 3 句话轻互动。
-2. **绝不删改任何已有文件**：只允许向**尚不存在的新目录**写入；若目标目录已存在，自动顺延 `_2` / `_3` 绝不覆盖。
+2. **绝不删改任何已有文件、严禁跨设备擅自切机**：只允许在**当前对话所在本机**向**尚不存在的新目录**写入；若目标目录已存在，自动顺延 `_2` / `_3` 绝不覆盖；**严禁擅自远程切换到用户的其他在线设备执行建库**。
 3. **优先非 C 盘**：自动挑选**可用空间最大的非 C 盘**（D/E/F/G...），绝不擅自建在 `C:\Users\...\Documents`（仅 C 盘时放 `%USERPROFILE%\我的知识库`）。
 4. **绝不让用户下载未知 `.bat` / `.ps1`、绝不提权、绝不强迫创建智能体**：全程优先使用本机只读扫描与新建文件工具；**官方软件仅授权自动下载并免提权静默安装 Obsidian（必选项）**。
 5. **严禁编造，但优先用真数据**：个人隐私信息绝不编造；**如果 AI 自身历史对话记忆里已知用户称呼/主业/关注点，优先填入并标 `[来自历史对话，可改]`**，同时尽量用本机只读采集到的真实软件、硬件与目录线索填实档案，杜绝满屏「暂未明确」。
@@ -109,7 +109,7 @@
 - **Cursor**：写入当前工作区 `.cursor\rules\vault-bootstrap-l0.mdc`（带 `alwaysApply: true`）。
 - **Claude Code**：写入 `%USERPROFILE%\.claude\CLAUDE.md`（或工作区 `CLAUDE.md`）。
 - **Codex / Cline / WorkBuddy**：写入当前工作区 `AGENTS.md`。
-- 若本机已安装 `git`：在 `$Vault` 内执行 `git init && git add . && git commit -m "init: vault-bootstrap v1.0.3"` 留基线快照。
+- 若本机已安装 `git`：在 `$Vault` 内执行 `git init && git add . && git commit -m "init: vault-bootstrap v1.0.4"` 留基线快照。
 
 *(如果你是**豆包桌面版**，直接跳过 1.4，**不要让用户建智能体**。)*
 
@@ -119,9 +119,11 @@
 
 1. **先检测是否已装 Obsidian（兼容绿色版与非 C 盘安装）**：
    - Windows：依次检查注册表卸载项（`HKCU/HKLM` 中 `DisplayName -like '*Obsidian*'`）、开始菜单与桌面 `Obsidian.lnk` 快捷方式指向、`%APPDATA%\obsidian\obsidian.json` 是否已存在，以及 `%LOCALAPPDATA%\Programs\obsidian\Obsidian.exe`、`%LOCALAPPDATA%\Obsidian\Obsidian.exe`、`<$Vault所在盘>:\Obsidian\Obsidian.exe`；macOS 检查 `/Applications/Obsidian.app`。
-2. **先提前把 `$Vault` 增量写入 `obsidian.json`（无论后续自动装还是用户装，打开即直达库）**：
-   - 读取 `%APPDATA%\obsidian\obsidian.json`（macOS 为 `~/Library/Application Support/obsidian/obsidian.json`，不存在则新建 `{"vaults":{}}`），**保留已有其他仓库绝不覆盖**，若 `$Vault` 未注册则新增 16 位随机小写十六进制 key：`{"path": "<$Vault>", "ts": <毫秒时间戳>, "open": true}`，以 UTF-8 无 BOM 写回。
-   - 若第 1 步已检测到 `Obsidian.exe`，直接启动打开 `$Vault` 即可，跳过第 3 步。
+2. **先提前把 `$Vault` 增量写入 `obsidian.json`（绝不覆盖或顶替用户原有库）**：
+   - 读取 `%APPDATA%\obsidian\obsidian.json`（macOS 为 `~/Library/Application Support/obsidian/obsidian.json`，不存在则新建 `{"vaults":{}}`），**完整保留已有全部其他仓库及其原有 `open` 状态绝不覆盖**；
+   - 若原本**没有任何旧库**：新增 16 位随机小写十六进制 key `{"path": "<$Vault>", "ts": <毫秒时间戳>, "open": true}`，以 UTF-8 无 BOM 写回；
+   - 若原本**已有用户的旧知识库**：新增条目时设 `"open": false`（绝不擅自顶替原库窗口），并在结尾 1.6 明确询问用户是否合并或独立使用；
+   - 若第 1 步已检测到 `Obsidian.exe` 且无旧库冲突，直接启动打开 `$Vault` 即可，跳过第 3 步。
 3. **未装时：由 AI 自主多路接力把原生版 Obsidian 真正装到电脑上（单路太慢立刻换下一路，绝不死等单条链，也绝不跳过）**：
    - **通道 A（系统包管理）**：若本机可用 `winget`，优先尝试 `winget install --id Obsidian.Obsidian -e --silent --accept-source-agreements --accept-package-agreements`（macOS 用 `brew install --cask obsidian`）。
    - **通道 B（AI 自主联网找当前最快的国内原生 Windows 下载源 / 镜像）**：若无 `winget` 或通道 A 过慢，**主动发挥联网检索能力**寻找当前实测高速的**原生 Windows `Obsidian-*.exe`** 下载源/加速镜像（亦可测官方最新直链 `https://github.com/obsidianmd/obsidian-releases/releases/latest/download/Obsidian.exe`；**单通道 15 秒测速 < 300 KB/s 立刻切下一通道**，绝不死等龟速链、严禁下安卓版）。下载到非 C 盘（校验 > 50 MB）后免提权静默安装：`& "<安装包路径>" /S /D=<$Vault所在盘>:\Obsidian`（仅 C 盘用 `/S`），装完校验 `Obsidian.exe` 存在并**立即启动打开 `$Vault`**。
@@ -133,7 +135,7 @@
 2. 一次性向用户汇报（控制在 14 行以内，直接给数字）：
    - **精装库已就位**：`$Vault`（15 目录 + `.obsidian` 预配置 + **14 篇有肉档案/模板**，0 混排、0 断链）
    - **自动挖出的本机干货**：硬件摘要（CPU/内存/显卡）、各盘可用空间、已收录本机软件数（`[[本机常用工具清单]]`）、疑似项目线索数（`[[项目台账]]`）与磁盘体检要点（`[[首次磁盘体检建议]]`）
-   - **Obsidian 状态（必装）**：已自动安装路径并已直接打开 `$Vault`（若受限则置顶给出必装指引）
+   - **Obsidian 状态与已有库软前提（结尾约束）**：明确告知用户本机已安装/已引导安装原生版 Obsidian；**若本机原本已装 Obsidian 且检测到已有旧知识库，必须明确提示：「已保留你原有知识库（未改动任何内容），新库独立建在 `$Vault`——是否需要将新库合并进原知识库，还是作为独立库使用？」**
 3. **紧接着在回执末尾自动发起 Stage 2（绝不冷冰冰结束）**：
    - 直接向用户抛出 3 句轻松口语问题：「库已经装满你电脑的真实档案并在 Obsidian 打开了！现在花 **30 秒**回我这 3 句话（一行口语就行），我当场帮你完成 **Stage 2 身份注入**：① 平时怎么称呼你、现在主要做什么？② 最近最花精力的一件事/项目是什么（也可直接点刚扫出的项目）？③ 平时希望 AI 怎么跟你沟通（比如直接给结论少废话）？」
 
