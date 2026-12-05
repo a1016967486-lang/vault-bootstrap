@@ -1,4 +1,4 @@
-# Stage 1 · 开箱精装（v1.0.1）
+# Stage 1 · 开箱精装（v1.0.2）
 
 > 目标：**1–2 分钟内零提问自动跑完，绝不交付空壳**。用户第一眼打开 Obsidian，看到的不是满屏「暂未明确」，而是装满自己电脑真实信息的 14 篇有血肉档案。
 
@@ -36,8 +36,9 @@
 13. `07-系统\03-模板\决策记录模板.md`
 14. `07-系统\03-模板\随手复盘模板.md`
 
-## 4. 必装 Obsidian 并自动挂库打开
+## 4. 必装 Obsidian 并自动挂库（10 秒测速熔断，永不卡死）
 
-- 先查是否已装 Obsidian；未装则通过 `https://gh-proxy.com/https://github.com/obsidianmd/obsidian-releases/releases/download/v1.15.1/Obsidian-1.15.1.exe` 下载到非 C 盘，免提权静默安装 `/S /D=<盘符>:\Obsidian`（仅 C 盘用 `/S`）。
-- 增量注册 `$Vault` 到 `%APPDATA%\obsidian\obsidian.json`（保留已有其他库，新增 `"open": true`）并直接启动 Obsidian 打开 `$Vault`。
+- 先查是否已装 Obsidian（含注册表、桌面/开始菜单 `.lnk`、`%APPDATA%\obsidian\obsidian.json` 与常见路径，兼容绿色版）。
+- **先提前把 `$Vault` 增量写入 `%APPDATA%\obsidian\obsidian.json`**（保留已有其他库，新增 `"open": true`），已装则直接启动打开 `$Vault`。
+- 若未装，对 `https://gh-proxy.com/https://github.com/obsidianmd/obsidian-releases/releases/download/v1.15.1/Obsidian-1.15.1.exe` 做 **10 秒测速探针**：速度 ≥ 500 KB/s 则限 45 秒下完并免提权静默安装 `/S /D=<盘符>:\Obsidian`（仅 C 盘用 `/S`）后启动；**速度 < 500 KB/s 或超时立刻熔断绝不死等**，打开腾讯应用宝 `https://sj.qq.com`（国内满速 CDN）提示用户 15 秒装完直接打开即自动进 `$Vault`。
 - 交付回执末尾自动抛出 **Stage 2 的 3 句话激活问题**，自然过渡到下一关。

@@ -1,4 +1,4 @@
-# Vault Bootstrap · 4 阶段本地知识库工作流总规范（v1.0.1）
+# Vault Bootstrap · 4 阶段本地知识库工作流总规范（v1.0.2）
 
 > 本文件是给 **AI 助手 / Agent** 直接读取执行的唯一真源规范（兼容**豆包桌面版**、**Antigravity**、**Cursor**、**Claude Code**、**Codex**、**DSH**）。
 > 本规范采用 **「本地状态驱动的 4 阶段工作流」**：
@@ -109,20 +109,21 @@
 - **Cursor**：写入当前工作区 `.cursor\rules\vault-bootstrap-l0.mdc`（带 `alwaysApply: true`）。
 - **Claude Code**：写入 `%USERPROFILE%\.claude\CLAUDE.md`（或工作区 `CLAUDE.md`）。
 - **Codex / Cline / WorkBuddy**：写入当前工作区 `AGENTS.md`。
-- 若本机已安装 `git`：在 `$Vault` 内执行 `git init && git add . && git commit -m "init: vault-bootstrap v1.0.1"` 留基线快照。
+- 若本机已安装 `git`：在 `$Vault` 内执行 `git init && git add . && git commit -m "init: vault-bootstrap v1.0.2"` 留基线快照。
 
 *(如果你是**豆包桌面版**，直接跳过 1.4，**不要让用户建智能体**。)*
 
-### 1.5 必装 Obsidian 并自动挂库打开（全平台必执行，不可降级为「可选」）
+### 1.5 必装 Obsidian 并自动挂库（10 秒测速熔断，永不卡死）
 
-1. **先检测是否已装 Obsidian**：
-   - Windows：依次检查注册表卸载项（`HKCU/HKLM` 中 `DisplayName -like '*Obsidian*'`）、开始菜单 `Obsidian.lnk`，以及 `%LOCALAPPDATA%\Programs\obsidian\Obsidian.exe`、`%LOCALAPPDATA%\Obsidian\Obsidian.exe`、`<$Vault所在盘>:\Obsidian\Obsidian.exe`；macOS 检查 `/Applications/Obsidian.app`。已装则跳第 3 步。
-2. **未装则自动下载并免提权静默安装（Windows）**：
-   - 国内加速直链（失败回退 GitHub 官方）：`https://gh-proxy.com/https://github.com/obsidianmd/obsidian-releases/releases/download/v1.15.1/Obsidian-1.15.1.exe`
-   - 保存到 **非 C 盘** 路径（`<$Vault所在盘>:\Obsidian-1.15.1.exe`，仅 C 盘放 `%USERPROFILE%\Downloads\Obsidian-1.15.1.exe`），校验 > 50 MB 后执行用户级静默安装（免管理员权限、绝不提权）：`& "<安装包路径>" /S /D=<$Vault所在盘>:\Obsidian`（`/D=` 放最后且无引号；仅 C 盘直接 `/S`）；直下失败且有 `winget` 时回退 `winget install --id Obsidian.Obsidian -e --silent --accept-source-agreements --accept-package-agreements`。
-3. **自动挂库到 `obsidian.json` 并启动打开**：
-   - 读取 `%APPDATA%\obsidian\obsidian.json`（macOS 为 `~/Library/Application Support/obsidian/obsidian.json`，不存在则新建 `{"vaults":{}}`），**保留已有其他仓库绝不覆盖**，若 `$Vault` 未注册则新增 16 位随机小写十六进制 key：`{"path": "<$Vault>", "ts": <毫秒时间戳>, "open": true}`，UTF-8 无 BOM 写回后直接启动 `Obsidian.exe` 打开 `$Vault`。
-4. **沙箱受限兜底（仍按必装交付）**：若策略禁止下载/运行 `.exe`，如实说明原因，将安装包本机路径（或国内直链）置顶标为 **「必做最后一步：双击安装 Obsidian（约 10 秒，免管理员权限），装完打开即直达知识库」**（已提前完成 `obsidian.json` 挂库）。
+1. **先检测是否已装 Obsidian（兼容绿色版与非 C 盘安装）**：
+   - Windows：依次检查注册表卸载项（`HKCU/HKLM` 中 `DisplayName -like '*Obsidian*'`）、开始菜单与桌面 `Obsidian.lnk` 快捷方式指向、`%APPDATA%\obsidian\obsidian.json` 是否已存在，以及 `%LOCALAPPDATA%\Programs\obsidian\Obsidian.exe`、`%LOCALAPPDATA%\Obsidian\Obsidian.exe`、`<$Vault所在盘>:\Obsidian\Obsidian.exe`；macOS 检查 `/Applications/Obsidian.app`。
+2. **先提前把 `$Vault` 增量写入 `obsidian.json`（无论后续自动装还是手动装，打开即直达库）**：
+   - 读取 `%APPDATA%\obsidian\obsidian.json`（macOS 为 `~/Library/Application Support/obsidian/obsidian.json`，不存在则新建 `{"vaults":{}}`），**保留已有其他仓库绝不覆盖**，若 `$Vault` 未注册则新增 16 位随机小写十六进制 key：`{"path": "<$Vault>", "ts": <毫秒时间戳>, "open": true}`，以 UTF-8 无 BOM 写回。
+   - 若第 1 步已检测到 `Obsidian.exe`，直接启动打开 `$Vault` 即可，跳过第 3 步。
+3. **未装时：10 秒测速熔断自动装（绝不死等 323 MB 大文件）**：
+   - 先对 `https://gh-proxy.com/https://github.com/obsidianmd/obsidian-releases/releases/download/v1.15.1/Obsidian-1.15.1.exe`（或 GitHub 官方直链）做 **10 秒测速探针**（如 `curl.exe -L --max-time 10`）；
+   - **若实测速度 ≥ 500 KB/s**：限 **45 秒上限** 下载到非 C 盘（`<$Vault所在盘>:\Obsidian-1.15.1.exe`，仅 C 盘放下载目录），校验 > 50 MB 后免提权静默安装 `& "<安装包路径>" /S /D=<$Vault所在盘>:\Obsidian`（仅 C 盘直接 `/S`），装完立即启动 `Obsidian.exe` 打开 `$Vault`；
+   - **若 10 秒实测速度 < 500 KB/s、超时或沙箱禁止运行 `.exe`（国内直连 GitHub 代理常见 10–30 KB/s 限流）**：**立刻熔断取消下载（绝不卡死！）**，用系统默认浏览器打开国内满速渠道（腾讯应用宝 `https://sj.qq.com` 搜索 Obsidian 正版），并在回执置顶标注 **「必做最后一步：国内 GitHub 大文件限速已自动止损，但已提前为你完成 `obsidian.json` 挂库——请点刚打开的应用宝（或官网）装好 Obsidian（约 15 秒，免管理员权限），装完直接打开即自动进入 `$Vault`」**。
 
 ### 1.6 自检、交付回执并自动发起 Stage 2
 

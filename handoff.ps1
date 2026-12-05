@@ -1,4 +1,4 @@
-﻿# ===== Vault Bootstrap v1.0.1 · 一键换 AI 交接包 =====
+﻿# ===== Vault Bootstrap v1.0.2 · 一键换 AI 交接包 =====
 # 只读读取你的知识库，把「L0 硬规则 + 身份卡 + 指定项目档案」自动脱敏后拼成一段交接上下文，
 # 直接写入 Windows 剪贴板。切到豆包 / DeepSeek / Kimi / ChatGPT 按 Ctrl+V 即可接着干活。
 # 安全承诺：全程只读，不修改/不改动库里任何文件，不联网，默认自动脱敏敏感信息与本机路径。
@@ -178,7 +178,7 @@ if ([string]::IsNullOrWhiteSpace($Vault)) {
         $Vault = $detected
     } else {
         Write-Host ''
-        Write-Host '===== Vault Bootstrap v1.0.1 · 一键换 AI 交接包 =====' -ForegroundColor Cyan
+        Write-Host '===== Vault Bootstrap v1.0.2 · 一键换 AI 交接包 =====' -ForegroundColor Cyan
         Write-Host '只读打包 L0 规则 + 身份卡 + 指定项目，自动脱敏后写入剪贴板。' -ForegroundColor DarkGray
         Write-Host ''
         $hint = if ($detected) { "（回车默认使用检测到的库：$detected）" } else { '（如 D:\我的知识库）' }

@@ -1,4 +1,4 @@
-# AI-INSTALL · 给本地 AI Agent 执行的 4 阶段安装协议（v1.0.1）
+# AI-INSTALL · 给本地 AI Agent 执行的 4 阶段安装协议（v1.0.2）
 
 > 本文件面向能运行终端命令的本地 AI 工具（Antigravity / Claude Code / Cursor / Codex / DSH / OpenClaw）。
 > 原则：**默认全自动从头跑到尾，不中途停下来反问**（除非用户消息里显式指定了自定义路径/称呼，否则直接自动选可用空间最大的非 C 盘新目录落地）。
@@ -78,13 +78,13 @@ powershell -NoProfile -ExecutionPolicy Bypass -File "$repoDir\bootstrap.ps1" `
 if (Get-Command git -ErrorAction SilentlyContinue) {
     git -C $vaultPath init
     git -C $vaultPath add .
-    git -C $vaultPath commit -m "init: vault-bootstrap v1.0.1"
+    git -C $vaultPath commit -m "init: vault-bootstrap v1.0.2"
 }
 ```
 
 ### 第 6 步：必装 Obsidian、自动挂库打开并运行只读体检
 
-先按 [`INSTALL.md`](INSTALL.md) Stage 1.5 检测本机是否已装 Obsidian：未装则通过 `https://gh-proxy.com/https://github.com/obsidianmd/obsidian-releases/releases/download/v1.15.1/Obsidian-1.15.1.exe` 下载到非 C 盘执行免提权静默安装（`/S /D=<盘符>:\Obsidian`），增量将 `$vaultPath` 注册进 `%APPDATA%\obsidian\obsidian.json`（不覆盖已有库）并启动 Obsidian 打开 `$vaultPath`。然后运行只读体检：
+先按 [`INSTALL.md`](INSTALL.md) Stage 1.5 检测本机是否已装 Obsidian（兼容绿色版），并提前增量将 `$vaultPath` 注册进 `%APPDATA%\obsidian\obsidian.json`（不覆盖已有库）。若未装，对 `Obsidian-1.15.1.exe` 做 10 秒测速探针：≥ 500 KB/s 则限 45 秒下完并免提权静默安装（`/S /D=<盘符>:\Obsidian`）后启动；< 500 KB/s 或超时立刻熔断绝不死等，打开腾讯应用宝 `https://sj.qq.com` 置顶提示装完直达 `$vaultPath`。然后运行只读体检：
 
 ```powershell
 powershell -NoProfile -ExecutionPolicy Bypass -File "$repoDir\audit.ps1" -Vault $vaultPath
