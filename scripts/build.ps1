@@ -1,4 +1,4 @@
-﻿# ===== Vault Bootstrap v1.0.2 · 构建与静态检查脚本 =====
+﻿# ===== Vault Bootstrap v1.0.3 · 构建与静态检查脚本 =====
 # 用法：powershell -ExecutionPolicy Bypass -File .\scripts\build.ps1 [-CheckOnly]
 # 作用：
 #   1. 从 SKILL.md + prompts/ 自动生成 QUICKSTART.md（单一真源，杜绝漂移）
@@ -11,7 +11,7 @@ param(
 
 $ErrorActionPreference = 'Stop'
 
-$CurrentVersion = 'v1.0.2'
+$CurrentVersion = 'v1.0.3'
 $repoRoot = (Resolve-Path (Join-Path $PSScriptRoot '..')).Path
 $utf8NoBom = New-Object System.Text.UTF8Encoding($false)
 $utf8Bom   = New-Object System.Text.UTF8Encoding($true)
@@ -229,6 +229,9 @@ foreach ($mf in $mdFiles) {
     if ($raw -match 'ghproxy\.net') {
         $errors.Add("[$rel] 残留已失效镜像 ghproxy.net（应替换为 gh-proxy.com 或 cdn.jsdelivr.net）")
     }
+    if ($raw -match 'sj\.qq\.com') {
+        $errors.Add("[$rel] 残留应用宝安卓版链接 sj.qq.com（Obsidian 必须装 Windows 原生版）")
+    }
     if ($raw -match '九个 prompt') {
         $errors.Add("[$rel] 残留过时计数「九个 prompt」（应为十二个）")
     }
@@ -368,7 +371,7 @@ if (Test-Path -LiteralPath (Join-Path $repoRoot '点我开始.bat')) {
 
 if (Test-Path -LiteralPath (Join-Path $repoRoot 'INSTALL.md')) {
     $instText = Read-Utf8 'INSTALL.md'
-    foreach ($req in @('## Stage 1', '## Stage 2', '## Stage 3', '## Stage 4', '工作流进度条', 'L0 六条硬规则', '7 条自动写库触发器', '07-系统\00-总览\00-系统总览.md', '01-关于我\01-档案\事实库.md', '06-工具\本机常用工具清单.md', '07-系统\02-磁盘清理\首次磁盘体检建议.md', '99-附件', '.obsidian\app.json', 'obsidian.json', 'ReparsePoint', 'macOS / Linux', '保险箱', 'Virtual Display', '均分', '长任务分批落盘', '熔断', 'sj.qq.com')) {
+    foreach ($req in @('## Stage 1', '## Stage 2', '## Stage 3', '## Stage 4', '工作流进度条', 'L0 六条硬规则', '7 条自动写库触发器', '07-系统\00-总览\00-系统总览.md', '01-关于我\01-档案\事实库.md', '06-工具\本机常用工具清单.md', '07-系统\02-磁盘清理\首次磁盘体检建议.md', '99-附件', '.obsidian\app.json', 'obsidian.json', 'ReparsePoint', 'macOS / Linux', '保险箱', 'Virtual Display', '均分', '长任务分批落盘', '多路接力', 'obsidian.md/download', '装好了')) {
         if ($instText -notmatch [regex]::Escape($req)) {
             $errors.Add("[INSTALL.md] 缺少关键章节/要素：$req")
         }

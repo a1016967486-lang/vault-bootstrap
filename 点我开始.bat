@@ -1,13 +1,13 @@
 @echo off
 chcp 65001 >nul
 cd /d "%~dp0"
-title Vault Bootstrap v1.0.2
+title Vault Bootstrap v1.0.3
 
 :menu
 cls
 echo.
 echo  ============================================================
-echo     Vault Bootstrap v1.0.2  ·  个人本地知识库一键工具箱
+echo     Vault Bootstrap v1.0.3  ·  个人本地知识库一键工具箱
 echo     全程本机只读/新建，不删改任何旧文件，不联网上传
 echo  ============================================================
 echo.

@@ -1,4 +1,4 @@
-﻿# ===== Vault Bootstrap v1.0.2 · 一键库体检 =====
+﻿# ===== Vault Bootstrap v1.0.3 · 一键库体检 =====
 # 全程只读扫描本地 Markdown 知识库，检查：
 #   1. 断链（[[...]] 指向不存在的文件）
 #   2. H1 异常（缺少或超过 1 个一级标题）
@@ -51,7 +51,7 @@ if ([string]::IsNullOrWhiteSpace($Vault)) {
         $Vault = $detected
     } else {
         Write-Host ''
-        Write-Host '===== Vault Bootstrap v1.0.2 · 一键库体检 =====' -ForegroundColor Cyan
+        Write-Host '===== Vault Bootstrap v1.0.3 · 一键库体检 =====' -ForegroundColor Cyan
         Write-Host '只读扫描断链、格式、混排与孤儿笔记，不改动任何文件。' -ForegroundColor DarkGray
         Write-Host ''
         $hint = if ($detected) { "（回车默认：$detected）" } else { '（如 D:\我的知识库）' }

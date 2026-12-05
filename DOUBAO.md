@@ -1,4 +1,4 @@
-# 豆包桌面版 · 4 阶段本地知识库工作流（v1.0.2 · 开箱精装版）
+# 豆包桌面版 · 4 阶段本地知识库工作流（v1.0.3 · 开箱精装版）
 
 > **粘贴 3 行短口令 → 回车 → 约 1–2 分钟自动建成「有肉精装库」并自动装好打开 Obsidian → 顺手回 3 句话填厚身份卡与首个项目。**
 > 告别空壳！零脚本、零命令行、不用梯子、不用建智能体。
@@ -9,7 +9,7 @@
 
 ```text
 请读取并严格执行下面链接里的 4 阶段建库工作流，先一次性完成 Stage 1（自动挖取本机硬件、软件清单、项目线索与磁盘体检，建好精装知识库并自动安装打开 Obsidian），完成后在末尾直接向我发起 Stage 2 的 3 句话提问（优先建在非 C 盘、不要建智能体）：
-https://cdn.jsdelivr.net/gh/a1016967486-lang/vault-bootstrap@v1.0.2/INSTALL.md
+https://cdn.jsdelivr.net/gh/a1016967486-lang/vault-bootstrap@v1.0.3/INSTALL.md
 （备用镜像：https://gh-proxy.com/https://raw.githubusercontent.com/a1016967486-lang/vault-bootstrap/main/INSTALL.md）
 ```
 
@@ -47,10 +47,10 @@ Stage 1 全程**不要停下来反问、不要让我下载未知脚本或双击 
 10. `09-收件箱\00-说明\收件箱说明.md`：临时想法每周清一次。
 11–14. 在 `07-系统\03-模板\` 写入 4 份开箱模板：`日记模板.md`、`项目档案模板.md`、`决策记录模板.md`、`随手复盘模板.md`。
 
-【Stage 1 · 1.4 必装 Obsidian 并自动挂库（10 秒测速熔断，永不卡死）】
+【Stage 1 · 1.4 必装原生版 Obsidian 并自动打开（多路接力 · 绝不跳过）】
 1. 检测注册表卸载项、桌面/开始菜单 `.lnk`、`%APPDATA%\obsidian\obsidian.json` 与常见路径是否已装 Obsidian（兼容绿色版）。
 2. 先将新库路径增量写入 `%APPDATA%\obsidian\obsidian.json`（保留已有其他库不覆盖，新增 `"open": true`）；若已装直接启动打开。
-3. 若未装，对 `https://gh-proxy.com/https://github.com/obsidianmd/obsidian-releases/releases/download/v1.15.1/Obsidian-1.15.1.exe` 做 10 秒测速探针：≥ 500 KB/s 则限 45 秒下完并免提权静默安装 `/S /D=<知识库所在盘>:\Obsidian`（仅 C 盘用 `/S`）后启动；若 < 500 KB/s、超时或沙箱禁止运行 `.exe`，立刻熔断绝不死等，打开腾讯应用宝 `https://sj.qq.com` 置顶标为「必做最后一步：已提前挂好库，点应用宝/官网 15 秒装完 Obsidian，直接打开即进知识库」。
+3. 若未装，由你自主多路接力装好 **Windows 原生版 `.exe`**（严禁安卓模拟器版）：优先 `winget` → 其次你主动联网寻找当前最快的国内原生 Windows `.exe` 高速镜像/下载源（单路 15 秒测速 < 300 KB/s 立刻换下一路，绝不死等），下完免提权静默安装 `/S /D=<知识库所在盘>:\Obsidian`（仅 C 盘用 `/S`）后启动打开。仅当所有自动通道均失败时，给出原生官方下载页 `https://obsidian.md/download` 并**停在这一关等我装好回一句「装好了」**再验证打开进入 Stage 2。
 
 【Stage 1 汇报 + 自动发起 Stage 2】
 确认 15 目录 + 14 篇 `.md` 全部落盘（0 混排、0 断链）且完成 Obsidian 挂库后，用不超过 14 行汇报战果（路径、硬件/磁盘摘要、软件数与项目线索数、Obsidian 状态），并在最后直接抛出 **Stage 2 的 3 句话激活问题**：

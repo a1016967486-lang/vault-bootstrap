@@ -1,4 +1,4 @@
-# Stage 1 · 开箱精装（v1.0.2）
+# Stage 1 · 开箱精装（v1.0.3）
 
 > 目标：**1–2 分钟内零提问自动跑完，绝不交付空壳**。用户第一眼打开 Obsidian，看到的不是满屏「暂未明确」，而是装满自己电脑真实信息的 14 篇有血肉档案。
 
@@ -36,9 +36,8 @@
 13. `07-系统\03-模板\决策记录模板.md`
 14. `07-系统\03-模板\随手复盘模板.md`
 
-## 4. 必装 Obsidian 并自动挂库（10 秒测速熔断，永不卡死）
+## 4. 必装原生版 Obsidian 并自动打开（多路接力 · 绝不跳过）
 
 - 先查是否已装 Obsidian（含注册表、桌面/开始菜单 `.lnk`、`%APPDATA%\obsidian\obsidian.json` 与常见路径，兼容绿色版）。
 - **先提前把 `$Vault` 增量写入 `%APPDATA%\obsidian\obsidian.json`**（保留已有其他库，新增 `"open": true`），已装则直接启动打开 `$Vault`。
-- 若未装，对 `https://gh-proxy.com/https://github.com/obsidianmd/obsidian-releases/releases/download/v1.15.1/Obsidian-1.15.1.exe` 做 **10 秒测速探针**：速度 ≥ 500 KB/s 则限 45 秒下完并免提权静默安装 `/S /D=<盘符>:\Obsidian`（仅 C 盘用 `/S`）后启动；**速度 < 500 KB/s 或超时立刻熔断绝不死等**，打开腾讯应用宝 `https://sj.qq.com`（国内满速 CDN）提示用户 15 秒装完直接打开即自动进 `$Vault`。
-- 交付回执末尾自动抛出 **Stage 2 的 3 句话激活问题**，自然过渡到下一关。
+- 若未装，**放权由 AI 自主多路接力把原生版 Obsidian 装到电脑上**（严禁装安卓模拟器版）：优先 `winget` → 其次 AI 主动联网寻找当前最快的国内原生 Windows `.exe` 高速源/加速镜像（单通道 15 秒测速 < 300 KB/s 立刻换下一路，绝不死等），下完免提权静默安装 `/S /D=<盘符>:\Obsidian` 后启动打开 `$Vault`；仅当所有自动通道均失败时，给出原生官方页 `https://obsidian.md/download` 并**停在这一关等用户装好回一句「装好了」**再验证打开并进 Stage 2。
