@@ -1,4 +1,4 @@
-# AI-INSTALL · 给本地 AI Agent 执行的 4 阶段安装协议（v1.0.4）
+# AI-INSTALL · 给本地 AI Agent 执行的 4 阶段安装协议（v1.1）
 
 > 本文件面向能运行终端命令的本地 AI 工具（Antigravity / Claude Code / Cursor / Codex / DSH / OpenClaw）。
 > 原则：**默认全自动从头跑到尾，不中途停下来反问**（除非用户消息里显式指定了自定义路径/称呼，否则直接自动选可用空间最大的非 C 盘新目录落地）。
@@ -11,7 +11,7 @@
 2. **绝不覆盖/删除已有文件**：目标路径若已存在，自动顺延 `_2` / `_3`；`install-rules.ps1` 遇同名文件自动写 `.new` 不覆盖。
 3. **优先落非系统盘**：自动选剩余空间最大的非 C 盘建 `<盘符>:\我的知识库`（仅 C 盘时用 `$env:USERPROFILE\我的知识库`）；仓库临时目录也落非 C 盘。
 4. **禁止盲跑 `irm | iex`**：先拉取/下载到本地再执行本地 `.ps1` 脚本。
-5. **当前仅支持 Windows（PowerShell 5.1+）**：macOS / Linux 请直接告知暂未适配并引导手动建 9 分区。
+5. **Windows / macOS 双平台**：Windows 跑下方 PowerShell 流程；macOS / Linux 直接按 [`INSTALL.md`](INSTALL.md) 的 macOS 分支执行（默认 `~/我的知识库`，不需要 Docker、不需要向量库）。
 
 ---
 
@@ -78,7 +78,7 @@ powershell -NoProfile -ExecutionPolicy Bypass -File "$repoDir\bootstrap.ps1" `
 if (Get-Command git -ErrorAction SilentlyContinue) {
     git -C $vaultPath init
     git -C $vaultPath add .
-    git -C $vaultPath commit -m "init: vault-bootstrap v1.0.4"
+    git -C $vaultPath commit -m "init: vault-bootstrap v1.1"
 }
 ```
 

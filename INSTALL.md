@@ -1,6 +1,7 @@
-# Vault Bootstrap · 4 阶段本地知识库工作流总规范（v1.0.4）
+# Vault Bootstrap · 4 阶段本地知识库工作流总规范（v1.1 · Windows / macOS 通用）
 
-> 本文件是给 **AI 助手 / Agent** 直接读取执行的唯一真源规范（兼容**豆包桌面版**、**Antigravity**、**Cursor**、**Claude Code**、**Codex**、**DSH**）。
+> 本文件是给 **AI 助手 / Agent** 直接读取执行的唯一真源规范（兼容**豆包桌面版「工作·本地电脑」模式**、**Antigravity**、**Cursor**、**Claude Code**、**Codex**、**DSH**）。
+> **【本质防误解声明】本项目是纯本地 Markdown 文件夹 + Obsidian 知识库：不需要 Docker、不需要向量库（Vector DB / RAG）、不需要 NAS / Alist / 端口映射、不需要部署任何后端服务。**
 > 本规范采用 **「本地状态驱动的 4 阶段工作流」**：
 > - **Stage 1（开箱精装）**：读到本文件后**立即零提问一次性执行完**——不只建空壳，而是自动挖出本机真实硬件、常用软件、项目线索、磁盘体检与 4 份模板，并**必装且自动打开 Obsidian**；
 > - **Stage 2（身份注入）→ Stage 3（写厚首个项目）→ Stage 4（日常循环）**：进度写在用户库 `00-入口\00-入口.md` 顶部的状态清单里，Stage 1 结束自动抛出 3 句话带用户进入 Stage 2，任何新 AI 读到入口页都能无缝接棒。
@@ -13,17 +14,17 @@
 
 1. **Stage 1 零反问、一跑到底，但绝不交付空壳**：除非用户首条消息已指定自定义路径或称呼，否则直接按默认策略一次性跑完 Stage 1（含本机真干货提取 + 必装打开 Obsidian），交付末尾再自动发起 Stage 2 的 3 句话轻互动。
 2. **绝不删改任何已有文件、严禁跨设备擅自切机**：只允许在**当前对话所在本机**向**尚不存在的新目录**写入；若目标目录已存在，自动顺延 `_2` / `_3` 绝不覆盖；**严禁擅自远程切换到用户的其他在线设备执行建库**。
-3. **优先非 C 盘**：自动挑选**可用空间最大的非 C 盘**（D/E/F/G...），绝不擅自建在 `C:\Users\...\Documents`（仅 C 盘时放 `%USERPROFILE%\我的知识库`）。
-4. **绝不让用户下载未知 `.bat` / `.ps1`、绝不提权、绝不强迫创建智能体**：全程优先使用本机只读扫描与新建文件工具；**官方软件仅授权自动下载并免提权静默安装 Obsidian（必选项）**。
+3. **选址安全（Windows 非 C 盘 / macOS 避开 iCloud）**：Windows 自动挑选**可用空间最大的非 C 盘**（D/E/F/G...），绝不擅自建在 `C:\Users\...\Documents`（仅 C 盘时放 `%USERPROFILE%\我的知识库`）；macOS 默认放 **`~/我的知识库`**（避开 `~/Documents` 开启 iCloud 优化储存导致 `.icloud` 占位报错，若用户主动指定 `~/Documents/...` 则尊重并在结尾提醒关闭云端卸载）。
+4. **绝不让用户下载未知 `.bat` / `.ps1`、绝不提权、绝不强迫创建智能体、严禁擅自引入 Docker / 向量库 / NAS**：全程优先使用本机只读扫描与新建文件工具；**官方软件仅授权自动下载并免提权安装原生版 Obsidian（必选项）**；若用户未明确要求，**绝不引导装 Docker、绝不建向量库、绝不配置端口或媒体服务器**。
 5. **严禁编造，但优先用真数据**：个人隐私信息绝不编造；**如果 AI 自身历史对话记忆里已知用户称呼/主业/关注点，优先填入并标 `[来自历史对话，可改]`**，同时尽量用本机只读采集到的真实软件、硬件与目录线索填实档案，杜绝满屏「暂未明确」。
 
 ---
 
 ## 执行路径自适应（先判断自身能力与系统，选对应分支）
 
-- **情况 A（Windows 本机 AI，能读写本机文件/目录，如豆包桌面版、Antigravity、Cursor、Claude Code、Codex、DSH）**：立即连续执行下方 **Stage 1（1.1 → 1.6）**，交付时自动发起 **Stage 2**。
-- **情况 B（纯网页版 AI，完全没有操作本机硬盘的工具）**：告知用户「当前网页版无法操作本地硬盘」，并给国内加速 ZIP 链接 `https://gh-proxy.com/https://github.com/a1016967486-lang/vault-bootstrap/archive/refs/heads/main.zip`，让他下载解压后双击 `点我开始.bat` 选 `1`。
-- **情况 C（当前是 macOS / Linux 系统）**：提示 Windows 盘符扫描与 `.bat` 仅面向 Windows；直接在 `~/Documents/我的知识库`（已存在顺延 `_2` / `_3`）按下方 Stage 1.2 → 1.6 建齐 15 目录 + `.obsidian` + 14 篇有肉档案并检测 `/Applications/Obsidian.app`（跳过 Windows 盘符扫描），同样在交付末尾发起 Stage 2。
+- **情况 A（Windows 本机 AI，能读写本机文件/目录，如豆包桌面版「工作·本地电脑」、Antigravity、Cursor、Claude Code、Codex、DSH）**：按 Windows 路径执行下方 **Stage 1（1.1 → 1.6）**，交付时自动发起 **Stage 2**。
+- **情况 B（macOS / Linux 本机 AI，能读写本机文件/目录）**：按下方 **macOS / Linux 专属适配分支**执行 **Stage 1（1.1 → 1.6）**（使用 `/` 路径、`sw_vers`/`system_profiler`/`/Applications`/`df -h` 采集、默认选址 `~/我的知识库`、L0 第 1 条改写为 Mac 版、跳过 `.bat`），交付时同样自动发起 **Stage 2**。
+- **情况 C（纯网页版 AI 或豆包「普通对话」模式，完全没有操作本机硬盘的工具）**：直接告知用户「当前对话模式无法操作本地硬盘」，引导其切换到 **豆包桌面版 → 工作 → 本地电脑模式**，或 Windows 用户下载国内加速 ZIP（`https://gh-proxy.com/https://github.com/a1016967486-lang/vault-bootstrap/archive/refs/heads/main.zip`）解压双击 `点我开始.bat` 选 `1`。
 
 ---
 
@@ -31,6 +32,7 @@
 
 ### 1.1 快速只读采集本机 4 类真实干货（总耗时硬上限 25 秒，严禁提权）
 
+> **Windows 采集路径：**
 1. **硬件与系统画像**：只读获取操作系统版本、CPU 型号、内存总容量（GB）、显卡型号（**过滤 `Virtual Display` 虚拟显示适配器**），以及本机所有盘符总容量与可用空间。
 2. **本机已装常用软件清单**：只读注册表卸载项（`HKCU/HKLM\Software\Microsoft\Windows\CurrentVersion\Uninstall\*` 及 `WOW6432Node`）与开始菜单快捷方式，过滤系统补丁/驱动/运行库/反作弊/兼容库噪音（如 `Visual C++`、`Redistributable`、`Runtime`、`Update`、`Driver`、`驱动程序`、`SDK`、`AntiCheat`、`Compatibility Fix`、`Launcher`），**同名多版本软件合并去重**（如多版 `Python 3.x` 合并为 `Python 3`），提取 15–30 个常用软件按「办公效率 / 创作设计 / 开发编程 / 影音娱乐」4 类归组。
 3. **真实项目线索（双层黑名单过滤）**：只读查看 `%USERPROFILE%\Desktop`、`%USERPROFILE%\Documents` 与非 C 盘（`D:`–`Z:`）一级目录，**严格排除两类目录**：
@@ -40,8 +42,14 @@
 4. **限速磁盘占用扫描（按非 C 盘均分时间片，单目录上限 5 秒，扫描总上限 20 秒）**：
    - **C 盘**：只扫 `%USERPROFILE%` 一级目录，跳过 `AppData`、`Windows`、`Program Files`、`ProgramData`；
    - **非 C 盘（`D:`–`Z:`）**：按盘均分总时间预算（每盘上限 `min(6秒, 20秒/非C盘数)`，避免前面盘吃光时间导致靠后大盘漏扫），只读统计一级目录前 15（体积 + 最近修改日期），显式跳过软链（`ReparsePoint`）、敏感目录、`$RECYCLE.BIN`、`System Volume Information`、`WindowsApps`、`node_modules`、`.git`；遇到 `WeGameApps`、`SteamLibrary`、`Program Files`、`Program Files (x86)` 等超大目录若 5 秒未扫完直接标「大型软件/游戏目录（略过细扫）」跳过，绝不硬等。
-5. **自动确定 `$Vault` 路径**：
+5. **自动确定 `$Vault` 路径（Windows）**：
    - 用户指定了路径则用用户路径；否则在可用空间 > 1 GB 的非 C 盘（`D:`–`Z:`）中选**剩余空间最大**的盘，定为 `<盘符>:\我的知识库`（仅 C 盘用 `%USERPROFILE%\我的知识库`）；已存在则自动顺延 `_2`、`_3` 绝不覆盖。
+
+> **macOS 专属采集路径（当系统为 macOS 时改用以下原生方式，绝不跑 PowerShell/注册表）：**
+1. **硬件与系统画像**：用 `sw_vers`、`system_profiler SPHardwareDataType`（或 `sysctl`）只读获取芯片（如 Apple M4 Pro）、内存、macOS 版本；用 `df -h /` 与 `/Volumes/` 获取主宗卷与外接盘总容量和可用空间。
+2. **本机已装常用软件清单**：直接只读列出 `/Applications/*.app`（及 `~/Applications/*.app`），天然无驱动噪音，按「办公效率 / 创作设计 / 开发编程 / 影音娱乐」4 类归组。
+3. **真实项目线索与限速空间扫描（总上限 20 秒）**：只读检查 `~/Desktop`、`~/Documents`、`~/Projects`（若有）及外接盘 `/Volumes/` 一级目录（同样严格排除上述敏感目录红线与非项目噪音，跳过 `~/Library`、`.Trash`、`node_modules`、`.git` 与符号链接）；用 `du -sh`（单目录超 5 秒跳过）统计 `~/` 下一级目录（`Downloads`、`Movies`、`Pictures`、`Desktop`、`Documents` 等）与 `~/Library/Caches` 大致占用，作为 `首次磁盘体检建议.md` 依据（重点关注下载、影片、缓存、Xcode/Docker/iPhone 备份）。
+4. **自动确定 `$Vault` 路径（macOS）**：若用户指定了路径则用用户路径（若落在 `~/Documents` 且检测到 iCloud 同步，结尾提醒勿开启优化储存卸载）；否则默认建在 **`~/我的知识库`**（已存在顺延 `_2`、`_3` 绝不覆盖）。
 
 ### 1.2 建齐 15 个标准目录与 `.obsidian` 预配置
 
@@ -74,7 +82,7 @@
      - `- [ ] Stage 2 · 身份注入（3 句话填实身份卡与事实库）`
      - `- [ ] Stage 3 · 写厚第 1 个真实项目（选 1 个活跃项目写成可换 AI 交接的厚档案）`
      - `- [ ] Stage 4 · 日常自动循环（前 3 关全勾后自动激活）`
-   - 紧接写入 **L0 六条硬规则**（① 不碰 C 盘；② 文件名不改防 `[[双链]]` 断链；③ 格式底线 1 个 H1 + frontmatter 齐全 + 目录不混排；④ 删前必先 Dry Run 列清单确认，绝不删有入链笔记；⑤ 隐私三档绝不读碰凭证；⑥ 新东西先进 `09-收件箱`）与 **7 条自动写库触发器**（做完项目→`05-项目\<项目名>\<项目名>.md` 同步 `[[项目台账]]`；新个人事实→`01-关于我\01-档案\事实库.md`；关键决定→项目「决策记录」；工具配置→`06-工具\<工具名>.md`；磁盘清理/路径迁移→`07-系统\02-磁盘清理\` + `[[00-系统总览]]`；想清一件事→`04-思考\<标题>.md`；说「记一下」→先进 `09-收件箱`）。
+   - 紧接写入 **L0 六条硬规则**（① Windows 写「不碰 C 盘：缓存/项目优先落非系统盘」，macOS 写「不往桌面与系统目录堆大文件：项目与大文件优先放 `~/Projects` 或外接盘 `/Volumes/`」；② 文件名不改防 `[[双链]]` 断链；③ 格式底线 1 个 H1 + frontmatter 齐全 + 目录不混排；④ 删前必先 Dry Run 列清单确认，绝不删有入链笔记；⑤ 隐私三档绝不读碰凭证/保险箱；⑥ 新东西先进 `09-收件箱`）与 **7 条自动写库触发器**（做完项目→`05-项目/<项目名>/<项目名>.md` 同步 `[[项目台账]]`；新个人事实→`01-关于我/01-档案/事实库.md`；关键决定→项目「决策记录」；工具配置→`06-工具/<工具名>.md`；磁盘清理/路径迁移→`07-系统/02-磁盘清理/` + `[[00-系统总览]]`；想清一件事→`04-思考/<标题>.md`；说「记一下」→先进 `09-收件箱`）。
    - 附 9 分区导航表（含 `99-附件`）与双链入口：`[[00-身份卡]]`、`[[事实库]]`、`[[项目台账]]`、`[[本机常用工具清单]]`、`[[00-系统总览]]`、`[[全盘目录职责表]]`、`[[首次磁盘体检建议]]`、`[[收件箱说明]]` 及今天日记 `[[<YYYY-MM-DD>]]`。
 2. **`01-关于我\00-身份卡\00-身份卡.md`**（`type: 档案`、`tags: [关于我, 身份卡]`）：
    - 列出「称呼 / 当前主业 / 常用工具 / 主用设备 / 当前重点目标 / 沟通偏好」6 栏：
@@ -109,7 +117,7 @@
 - **Cursor**：写入当前工作区 `.cursor\rules\vault-bootstrap-l0.mdc`（带 `alwaysApply: true`）。
 - **Claude Code**：写入 `%USERPROFILE%\.claude\CLAUDE.md`（或工作区 `CLAUDE.md`）。
 - **Codex / Cline / WorkBuddy**：写入当前工作区 `AGENTS.md`。
-- 若本机已安装 `git`：在 `$Vault` 内执行 `git init && git add . && git commit -m "init: vault-bootstrap v1.0.4"` 留基线快照。
+- 若本机已安装 `git`：在 `$Vault` 内执行 `git init && git add . && git commit -m "init: vault-bootstrap v1.1"` 留基线快照。
 
 *(如果你是**豆包桌面版**，直接跳过 1.4，**不要让用户建智能体**。)*
 
@@ -117,17 +125,18 @@
 
 **硬目标：让用户电脑上真正装好原生版 Obsidian 并打开 `$Vault`；绝不把这一步降级为「可选」，也绝不安装应用宝/模拟器等安卓手机版。**
 
-1. **先检测是否已装 Obsidian（兼容绿色版与非 C 盘安装）**：
-   - Windows：依次检查注册表卸载项（`HKCU/HKLM` 中 `DisplayName -like '*Obsidian*'`）、开始菜单与桌面 `Obsidian.lnk` 快捷方式指向、`%APPDATA%\obsidian\obsidian.json` 是否已存在，以及 `%LOCALAPPDATA%\Programs\obsidian\Obsidian.exe`、`%LOCALAPPDATA%\Obsidian\Obsidian.exe`、`<$Vault所在盘>:\Obsidian\Obsidian.exe`；macOS 检查 `/Applications/Obsidian.app`。
+1. **先检测是否已装 Obsidian（兼容绿色版、非 C 盘与 macOS）**：
+   - Windows：依次检查注册表卸载项（`HKCU/HKLM` 中 `DisplayName -like '*Obsidian*'`）、开始菜单与桌面 `Obsidian.lnk` 快捷方式指向、`%APPDATA%\obsidian\obsidian.json` 是否已存在，以及 `%LOCALAPPDATA%\Programs\obsidian\Obsidian.exe`、`%LOCALAPPDATA%\Obsidian\Obsidian.exe`、`<$Vault所在盘>:\Obsidian\Obsidian.exe`；
+   - macOS：检查 `/Applications/Obsidian.app`、`~/Applications/Obsidian.app` 与 `~/Library/Application Support/obsidian/obsidian.json`。
 2. **先提前把 `$Vault` 增量写入 `obsidian.json`（绝不覆盖或顶替用户原有库）**：
    - 读取 `%APPDATA%\obsidian\obsidian.json`（macOS 为 `~/Library/Application Support/obsidian/obsidian.json`，不存在则新建 `{"vaults":{}}`），**完整保留已有全部其他仓库及其原有 `open` 状态绝不覆盖**；
    - 若原本**没有任何旧库**：新增 16 位随机小写十六进制 key `{"path": "<$Vault>", "ts": <毫秒时间戳>, "open": true}`，以 UTF-8 无 BOM 写回；
    - 若原本**已有用户的旧知识库**：新增条目时设 `"open": false`（绝不擅自顶替原库窗口），并在结尾 1.6 明确询问用户是否合并或独立使用；
-   - 若第 1 步已检测到 `Obsidian.exe` 且无旧库冲突，直接启动打开 `$Vault` 即可，跳过第 3 步。
+   - 若第 1 步已检测到 Obsidian 且无旧库冲突，直接启动打开 `$Vault`（Windows 启动 `Obsidian.exe`，macOS 执行 `open -a Obsidian`）即可，跳过第 3 步。
 3. **未装时：由 AI 自主多路接力把原生版 Obsidian 真正装到电脑上（单路太慢立刻换下一路，绝不死等单条链，也绝不跳过）**：
-   - **通道 A（系统包管理）**：若本机可用 `winget`，优先尝试 `winget install --id Obsidian.Obsidian -e --silent --accept-source-agreements --accept-package-agreements`（macOS 用 `brew install --cask obsidian`）。
-   - **通道 B（AI 自主联网找当前最快的国内原生 Windows 下载源 / 镜像）**：若无 `winget` 或通道 A 过慢，**主动发挥联网检索能力**寻找当前实测高速的**原生 Windows `Obsidian-*.exe`** 下载源/加速镜像（亦可测官方最新直链 `https://github.com/obsidianmd/obsidian-releases/releases/latest/download/Obsidian.exe`；**单通道 15 秒测速 < 300 KB/s 立刻切下一通道**，绝不死等龟速链、严禁下安卓版）。下载到非 C 盘（校验 > 50 MB）后免提权静默安装：`& "<安装包路径>" /S /D=<$Vault所在盘>:\Obsidian`（仅 C 盘用 `/S`），装完校验 `Obsidian.exe` 存在并**立即启动打开 `$Vault`**。
-   - **通道 C（硬卡点 · 仅当所有自动通道均失败或限速时触发，绝不跳过）**：如实汇报已尝试过的通道与实测速度，给出原生版官方下载页 `https://obsidian.md/download`（及可用备链，如微软应用商店），**明确停在这一关等待用户装好后回复一句「装好了」**（告知用户：`obsidian.json` 已提前挂好库，装完回一句「装好了」，AI 立刻验证并拉起 Obsidian 打开 `$Vault` 再继续 Stage 2）。
+   - **通道 A（系统包管理）**：Windows 若可用 `winget` 优先 `winget install --id Obsidian.Obsidian -e --silent --accept-source-agreements --accept-package-agreements`；macOS 若可用 Homebrew 优先 `brew install --cask obsidian`（装完执行 `open -a Obsidian`）。
+   - **通道 B（AI 自主联网找当前最快的国内原生下载源 / 镜像）**：若无包管理或通道 A 过慢，**主动发挥联网检索能力**寻找当前实测高速的**原生 Windows `Obsidian-*.exe` 或 macOS 通用 `Obsidian-*.dmg`** 下载源/加速镜像（**单通道 15 秒测速 < 300 KB/s 立刻切下一通道**，绝不死等龟速链、严禁下安卓版）。Windows 下到非 C 盘（校验 > 50 MB）后免提权静默安装 `& "<安装包路径>" /S /D=<$Vault所在盘>:\Obsidian`（仅 C 盘用 `/S`）并启动；macOS 下载 `.dmg` 后可挂载并拷贝 `Obsidian.app` 至 `/Applications`（或由用户拖入「应用程序」）再执行 `open -a Obsidian`。
+   - **通道 C（硬卡点 · 仅当所有自动通道均失败或限速时触发，绝不跳过）**：如实汇报已尝试过的通道与实测速度，给出原生版官方下载页 `https://obsidian.md/download`（Windows 亦可提示微软应用商店，macOS 提示下载通用 `.dmg` 拖入应用程序），**明确停在这一关等待用户装好后回复一句「装好了」**（告知用户：`obsidian.json` 已提前挂好库，装完回一句「装好了」，AI 立刻验证并拉起 Obsidian 打开 `$Vault` 再继续 Stage 2）。
 
 ### 1.6 自检、交付回执并自动发起 Stage 2
 

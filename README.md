@@ -4,7 +4,7 @@
 
 用豆包引导建库，建好的笔记可以用 Obsidian 或记事本打开。初次建库可以只读扫描指定磁盘，生成一份目录清单。
 
-> **v1.0.4 · 4 阶段本地知识库工作流（1 条 3 行短口令，开箱精装绝非空壳，所有 AI 通用接棒）**
+> **v1.1 · 4 阶段本地知识库工作流（Windows / macOS 双平台通用，纯本地 Markdown，不需要 Docker / 向量库）**
 >
 > 完整工作流规范已托管在本仓库根目录 [`INSTALL.md`](INSTALL.md)（分阶段详版见 `workflows/`）。
 > 面向普通用户分发，你**只需要把下面 3 行短口令发给对方**——无论对方用**豆包桌面版**还是 **Antigravity / Cursor / Claude Code / Codex / DSH**：
@@ -16,11 +16,13 @@
 
 ---
 
-## 唯一推荐入口：把下面 3 行短口令发给你的 AI（4 阶段工作流 · 通用）
+## 唯一推荐入口：把下面 3 行短口令发给你的 AI（Windows / macOS 通用）
+
+> **豆包用户必看**：请先打开 **豆包桌面版 → 顶部切到「工作」→ 左下角选「本地电脑」** 再粘贴发送（普通「对话」模式碰不到本机硬盘，也读不到外链）。
 
 ```text
-请读取并严格执行下面链接里的 4 阶段建库工作流，先一次性完成 Stage 1（自动挖取本机硬件、软件清单、项目线索与磁盘体检，建好精装知识库并自动安装打开 Obsidian），完成后在末尾直接向我发起 Stage 2 的 3 句话提问（优先建在非 C 盘、不要建智能体）：
-https://cdn.jsdelivr.net/gh/a1016967486-lang/vault-bootstrap@v1.0.4/INSTALL.md
+请先读取下面链接里的 4 阶段建库工作流，并在回复第一行复述文件标题确认已读到原文（若拉取失败直接回「读不到」并停下）。本项目是纯本地 Markdown 知识库，不要装 Docker、不要建向量库、不要配端口或 NAS；确认读到后按当前系统（Windows/macOS）一次性完成 Stage 1 精装建库与原生版 Obsidian 必装引导，结尾发起 Stage 2 的 3 句话提问（不要建智能体）：
+https://cdn.jsdelivr.net/gh/a1016967486-lang/vault-bootstrap@v1.1/INSTALL.md
 （备用镜像：https://gh-proxy.com/https://raw.githubusercontent.com/a1016967486-lang/vault-bootstrap/main/INSTALL.md）
 ```
 
