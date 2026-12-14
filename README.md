@@ -1,37 +1,28 @@
 # Vault Bootstrap · 换个 AI，项目接着做
 
-在 Windows 上搭一个本地 Markdown 知识库，把项目进度、关键决定和常用资料存下来。下次换 AI，把相关笔记交给它，它就知道项目做到哪一步、接下来该做什么。
+> **v1.1 · Windows / macOS 通用纯本地 Markdown 知识库（不装 Docker、不建向量库，1 句话 2 分钟建好精装库）**
+> **豆包电脑版必看**：请先在顶部点 **「工作」→ 左下角选「本地电脑」** 再粘贴发送（普通对话碰不到硬盘）；Cursor / Antigravity / Claude Code 直接发送即可。
 
-用豆包引导建库，建好的笔记可以用 Obsidian 或记事本打开。初次建库可以只读扫描指定磁盘，生成一份目录清单。
+## 一键复制部署口令（点击右上角复制）
 
-> **v1.1 · 4 阶段本地知识库工作流（Windows / macOS 双平台通用，纯本地 Markdown，不需要 Docker / 向量库）**
->
-> 完整工作流规范已托管在本仓库根目录 [`INSTALL.md`](INSTALL.md)（分阶段详版见 `workflows/`）。
-> 面向普通用户分发，你**只需要把下面 3 行短口令发给对方**——无论对方用**豆包桌面版**还是 **Antigravity / Cursor / Claude Code / Codex / DSH**：
-> 1. **Stage 1（1–2 分钟自动跑完）**：自动挖取本机硬件、已装软件清单、桌面/大盘项目线索与磁盘体检，在非 C 盘建成 **15 目录 + 14 篇有肉档案/模板**，并**自动静默安装且打开 Obsidian**（第一眼就不是空壳）；
-> 2. **Stage 2（30 秒 3 句话）**→ **Stage 3（2 分钟写厚第 1 个真实项目）**→ **Stage 4（日常自动同步）**：进度记录在用户库 `00-入口\00-入口.md` 顶部的状态机里，换任何 AI 读一眼都能无缝接棒。
->
-> 卡住了欢迎[开个 Issue](https://github.com/a1016967486-lang/vault-bootstrap/issues)，说说你当时想做什么、实际发生了什么。
-> 比「报错了」更具体的信息才有用。
+```text
+读取并按原文执行此纯本地 Markdown 知识库建库规范（不装 Docker/向量库，先报标题验真，读不到就停）：https://miru1.cn/kb.md
+```
+
+> - **短视频极简手打版**：`按 https://miru1.cn/kb.md 帮我建本地知识库` ｜ 在线一键复制页：<https://miru1.cn/kb/>
+> - **GitHub CDN 备用直链**：`https://cdn.jsdelivr.net/gh/a1016967486-lang/vault-bootstrap@v1.1/INSTALL.md`（或 `https://gh-proxy.com/https://raw.githubusercontent.com/a1016967486-lang/vault-bootstrap/main/INSTALL.md`）
+> - **完整执行规范**：托管在本仓库根目录 [`INSTALL.md`](INSTALL.md)（分阶段详版见 `workflows/`）。卡住了欢迎[开个 Issue](https://github.com/a1016967486-lang/vault-bootstrap/issues)。
 
 ---
 
-## 唯一推荐入口：把下面 3 行短口令发给你的 AI（Windows / macOS 通用）
+## 跑完你会得到什么（4 阶段工作流 · 绝非空壳）
 
-> **豆包用户必看**：请先打开 **豆包桌面版 → 顶部切到「工作」→ 左下角选「本地电脑」** 再粘贴发送（普通「对话」模式碰不到本机硬盘，也读不到外链）。
-
-```text
-请先读取下面链接里的 4 阶段建库工作流，并在回复第一行复述文件标题确认已读到原文（若拉取失败直接回「读不到」并停下）。本项目是纯本地 Markdown 知识库，不要装 Docker、不要建向量库、不要配端口或 NAS；确认读到后按当前系统（Windows/macOS）一次性完成 Stage 1 精装建库与原生版 Obsidian 必装引导，结尾发起 Stage 2 的 3 句话提问（不要建智能体）：
-https://cdn.jsdelivr.net/gh/a1016967486-lang/vault-bootstrap@v1.1/INSTALL.md
-（备用镜像：https://gh-proxy.com/https://raw.githubusercontent.com/a1016967486-lang/vault-bootstrap/main/INSTALL.md）
-```
-
-> **不同 AI 的自动表现**：
-> - **豆包桌面版**：自动完成 Stage 1（25 秒上限防卡死采集硬件/软件/项目线索/磁盘体检 → 建齐 15 目录 + `.obsidian` + 14 篇有肉档案与模板 → 免提权静默安装并打开 Obsidian），交付末尾自动抛出 Stage 2 的 3 句话把身份卡和首个项目写厚。
-> - **Antigravity / Cursor / Claude Code / Codex / DSH**：除完成 Stage 1–4 完整工作流外，还会自动把 L0 写库守则装进常驻规则层，并做 `git init` 基线提交。
-> - **纯网页 AI（无本机权限）或打不开链接的兜底**：
->   - 离线完整口令见 [`DOUBAO.md`](DOUBAO.md)；
->   - 离线双击工具箱：下载国内加速 ZIP（`https://gh-proxy.com/https://github.com/a1016967486-lang/vault-bootstrap/archive/refs/heads/main.zip`）解压后双击 [`点我开始.bat`](点我开始.bat)。
+- **Stage 1（约 2 分钟自动跑完）**：自动挖取本机硬件、已装软件清单、桌面/大盘项目线索与磁盘体检，建齐 **15 目录 + 14 篇有肉档案/模板**，并多路必装原生 Obsidian（绝不覆盖已有旧库）；
+- **Stage 2（30 秒 3 句话）→ Stage 3（2 分钟写厚首个真实项目）→ Stage 4（日常自动同步）**：进度记录在 `00-入口/00-入口.md` 顶部状态机，换任何 AI 读一眼都能无缝接棒。
+- **不同 AI 的自动表现**：
+  - **豆包桌面版（工作·本地电脑）**：自动完成 Stage 1 精装建库与原生 Obsidian 引导，末尾直接抛 3 句话激活 Stage 2。
+  - **Antigravity / Cursor / Claude Code / Codex / DSH**：除完成 Stage 1–4 外，还会自动把 L0 写库守则装进常驻规则层，并做 `git init` 基线提交。
+  - **纯网页 AI（无本机权限）兜底**：离线完整口令见 [`DOUBAO.md`](DOUBAO.md)；Windows 离线双击工具箱下载 ZIP（`https://gh-proxy.com/https://github.com/a1016967486-lang/vault-bootstrap/archive/refs/heads/main.zip`）解压双击 [`点我开始.bat`](点我开始.bat)。
 
 ---
 
