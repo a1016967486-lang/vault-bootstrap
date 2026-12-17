@@ -10,8 +10,9 @@
 ```
 
 > - **短视频极简手打版**：`按 https://miru1.cn/kb.md 帮我建本地知识库` ｜ 在线一键复制页：<https://miru1.cn/kb/>
+> - **建完不放心？再发 1 句自动验收并补齐缺漏**：`按 https://miru1.cn/check.md 实查验收刚建好的知识库并补齐缺漏`（规范原文见 [`VERIFY.md`](VERIFY.md)）
 > - **GitHub CDN 备用直链**：`https://cdn.jsdelivr.net/gh/a1016967486-lang/vault-bootstrap@v1.1/INSTALL.md`（或 `https://gh-proxy.com/https://raw.githubusercontent.com/a1016967486-lang/vault-bootstrap/main/INSTALL.md`）
-> - **完整执行规范**：托管在本仓库根目录 [`INSTALL.md`](INSTALL.md)（分阶段详版见 `workflows/`）。卡住了欢迎[开个 Issue](https://github.com/a1016967486-lang/vault-bootstrap/issues)。
+> - **完整执行规范**：托管在本仓库根目录 [`INSTALL.md`](INSTALL.md)（分阶段详版见 `workflows/`，建后实查验收见 [`VERIFY.md`](VERIFY.md)）。卡住了欢迎[开个 Issue](https://github.com/a1016967486-lang/vault-bootstrap/issues)。
 
 ---
 

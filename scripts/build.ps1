@@ -274,6 +274,7 @@ foreach ($mf in $mdFiles) {
 $expectedFiles = @(
     'README.md',
     'INSTALL.md',
+    'VERIFY.md',
     'AI-INSTALL.md',
     'DOUBAO.md',
     '点我开始.bat',
@@ -320,6 +321,7 @@ $verEsc = [regex]::Escape($CurrentVersion)
 $versionChecks = @(
     @{ File = 'INSTALL.md';        Pattern = "工作流总规范（$verEsc";                     Desc = "标题版本号应为 $CurrentVersion" },
     @{ File = 'INSTALL.md';        Pattern = "init: vault-bootstrap $verEsc";            Desc = "git init 示例版本号应为 $CurrentVersion" },
+    @{ File = 'VERIFY.md';         Pattern = "实查验收与自修复规范（$verEsc";            Desc = "验收规范标题版本号应为 $CurrentVersion" },
     @{ File = 'AI-INSTALL.md';     Pattern = "安装协议（$verEsc）";                       Desc = "标题版本号应为 $CurrentVersion" },
     @{ File = 'AI-INSTALL.md';     Pattern = "init: vault-bootstrap $verEsc";            Desc = "git init 示例版本号应为 $CurrentVersion" },
     @{ File = 'DOUBAO.md';         Pattern = "工作流（$verEsc";                           Desc = "标题版本号应为 $CurrentVersion" },
@@ -374,6 +376,15 @@ if (Test-Path -LiteralPath (Join-Path $repoRoot 'INSTALL.md')) {
     foreach ($req in @('## Stage 1', '## Stage 2', '## Stage 3', '## Stage 4', '工作流进度条', 'L0 六条硬规则', '7 条自动写库触发器', '07-系统\00-总览\00-系统总览.md', '01-关于我\01-档案\事实库.md', '06-工具\本机常用工具清单.md', '07-系统\02-磁盘清理\首次磁盘体检建议.md', '99-附件', '.obsidian\app.json', 'obsidian.json', 'ReparsePoint', 'macOS / Linux', '保险箱', 'Virtual Display', '均分', '长任务分批落盘', '多路接力', 'obsidian.md/download', '装好了', '远程切换', '合并进原知识库', '不需要 Docker', '不需要向量库', '~/我的知识库', 'sw_vers', '/Applications/Obsidian.app', 'iCloud')) {
         if ($instText -notmatch [regex]::Escape($req)) {
             $errors.Add("[INSTALL.md] 缺少关键章节/要素：$req")
+        }
+    }
+}
+
+if (Test-Path -LiteralPath (Join-Path $repoRoot 'VERIFY.md')) {
+    $verText = Read-Utf8 'VERIFY.md'
+    foreach ($req in @('严禁凭上一轮对话记忆汇报', '15 个目录', '07-系统/00-总览/00-系统总览.md', 'app.json', '14 个', '暂未明确', 'obsidian.json', 'obsidian.md/download', '不需要 Docker', '保险箱')) {
+        if ($verText -notmatch [regex]::Escape($req)) {
+            $errors.Add("[VERIFY.md] 缺少关键验收要素：$req")
         }
     }
 }
