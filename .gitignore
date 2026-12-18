@@ -16,3 +16,10 @@ _test-vault/
 _internal/
 复核*.md
 *docs*/
+
+# v1.2.0 公开说明只放行这三篇
+!/docs/
+/docs/*
+!/docs/manual-install.md
+!/docs/web-ai.md
+!/docs/advanced.md

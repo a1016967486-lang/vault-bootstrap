@@ -1,4 +1,4 @@
-﻿# ===== Vault Bootstrap v1.1 · 一键搭建 =====
+﻿# ===== Vault Bootstrap v1.2.0 · 一键搭建 =====
 # 只读扫描磁盘，只在你指定的新目录里新建文件，不触碰任何已有文件。
 # 安全承诺：本脚本不含任何删改、挪动已有文件或联网操作，可放心全文搜索检查。
 
@@ -10,6 +10,7 @@ param(
     [string]$AITool = '',
     [switch]$UserOnly,
     [switch]$NonInteractive,
+    [switch]$ConfirmLegacy,
     [string[]]$ScanPaths = @()
 )
 
@@ -41,20 +42,35 @@ function Get-LocalDrives {
         Sort-Object Name)
 }
 
+$created = New-Object System.Collections.ArrayList
+function Get-VaultHash([string]$path) {
+    $hash=[Security.Cryptography.SHA256]::Create()
+    $stream=[IO.File]::OpenRead($path)
+    try {return [BitConverter]::ToString($hash.ComputeHash($stream)).Replace('-','')}
+    finally {$stream.Dispose();$hash.Dispose()}
+}
 function Write-Safe([string]$path, [string]$content) {
-    if (Test-Path -LiteralPath $path) {
-        $side = $path + '.new'
-        $n = 2
-        while (Test-Path -LiteralPath $side) { $side = $path + ".new$n"; $n++ }
-        [System.IO.File]::WriteAllText($side, $content, $utf8NoBom)
-        Write-Host "    已存在，写到旁边：$(Split-Path $side -Leaf)" -ForegroundColor DarkGray
-        return $false
-    }
-    [System.IO.File]::WriteAllText($path, $content, $utf8NoBom)
+    if (Test-Path -LiteralPath $path) {return $false}
+    $bytes = $utf8NoBom.GetBytes($content)
+    $stream = [IO.File]::Open($path,'CreateNew','Write','None')
+    try { $stream.Write($bytes,0,$bytes.Length) } finally { $stream.Dispose() }
+    [void]$created.Add([ordered]@{path=$path.Substring($Vault.Length+1).Replace('\','/');sha256=(Get-VaultHash $path)})
     return $true
 }
+$exclude = '保险箱|凭证|密码|证件|私密|secret|password|credential|private|keystore|SteamLibrary|WeGameApps|node_modules|^\.git$'
+function Measure-LocalTree([string]$root) {
+    $stack = New-Object System.Collections.Stack
+    $stack.Push($root)
+    [long]$size = 0
+    while ($stack.Count) {
+        foreach ($child in Get-ChildItem -LiteralPath ($stack.Pop()) -Force -Attributes !ReparsePoint -ErrorAction SilentlyContinue) {
+            if ($child.Name -match $exclude) {continue}
+            if ($child.PSIsContainer) {$stack.Push($child.FullName)} else {$size += $child.Length}
+        }
+    }
+    return $size
+}
 
-# 把目录名映射成类别：给外部 AI 看的摘要用它打码，既能判断又不泄原名
 function Get-Cat([string]$n) {
     if ($n -match '下载|Download|迅雷|Thunder|BT|种子|磁力')                           { return '下载类' }
     if ($n -match 'cache|Cache|temp|Temp|缓存|回收|Recycle')                            { return '缓存' }
@@ -84,8 +100,18 @@ function Test-CanResume([string]$vaultPath) {
     $statePath = Join-Path $vaultPath '.bootstrap-state.json'
     if (-not (Test-Path -LiteralPath $statePath)) { return $false }
     try {
+        if ((Get-Item -LiteralPath $statePath -Force).Attributes -band [IO.FileAttributes]::ReparsePoint) {return $false}
         $st = Get-Content -LiteralPath $statePath -Raw -Encoding UTF8 | ConvertFrom-Json
-        return ($st.vault -eq $vaultPath)
+        if ($st.vault -ne $vaultPath) {return $false}
+        if ($null -eq $st.schema_version) {
+            if ($st.tool -match '^vault-bootstrap v1\.[01](\.\d+)?$' -and $st.files -and $st.createdAt) {
+                if ($ConfirmLegacy) {return $true}
+                Write-Host '旧版标识仅供识别。确认归属后显式传 -ConfirmLegacy 只补缺失文件，保留原标识。'
+            }
+            return $false
+        }
+        $id = [guid]::Empty
+        return ($st.product -eq 'vault-bootstrap' -and $st.schema_version -eq 2 -and $st.mode -eq 'script' -and $st.version -eq 'v1.2.0' -and $st.bootstrap_status -eq 'in_progress' -and [guid]::TryParse([string]$st.vault_id,[ref]$id))
     } catch {
         return $false
     }
@@ -98,7 +124,7 @@ if ([string]::IsNullOrWhiteSpace($defaultDriveStr)) { $defaultDriveStr = 'C' }
 
 if (-not $NonInteractive) {
     Write-Host ''
-    Write-Host '===== Vault Bootstrap v1.1 · 本地知识库搭建 =====' -ForegroundColor Cyan
+    Write-Host '===== Vault Bootstrap v1.2.0 · 本地知识库搭建 =====' -ForegroundColor Cyan
     Write-Host '只读扫描，只在你指定的新目录里建文件，不碰已有文件。' -ForegroundColor DarkGray
     Write-Host ''
 
@@ -198,7 +224,7 @@ if (-not (Test-ValidVaultPath $Vault)) {
     Write-Host '  (下面会出现一行红色错误，那是正常的——说明已安全停止，没动任何文件)' -ForegroundColor DarkGray
     throw '已中止，未写入任何文件'
 }
-$Vault = $Vault.Trim().TrimEnd('\')
+$Vault = [IO.Path]::GetFullPath($Vault.Trim()).TrimEnd('\')
 $vaultDriveRoot = $Vault.Substring(0, 3)
 if (-not (Test-Path -LiteralPath $vaultDriveRoot)) {
     Write-Host "  [中止] 目标磁盘不存在：$vaultDriveRoot" -ForegroundColor Red
@@ -217,12 +243,26 @@ if ($ScanPaths.Count -eq 0) {
 }
 
 # ---------- 安全检查：目录已存在时，判断是否允许续跑 ----------
+$probe=$Vault
+while ($probe) {
+    if (Test-Path -LiteralPath $probe) {
+        if ((Get-Item -LiteralPath $probe -Force).Attributes -band [IO.FileAttributes]::ReparsePoint) {throw '不通过链接目录建库'}
+        if ($probe -ne $Vault -and (Test-Path -LiteralPath (Join-Path $probe '.obsidian'))) {throw '不能在旧库内建库'}
+    }
+    $probe=Split-Path -Parent $probe
+}
 $StateFile = Join-Path $Vault '.bootstrap-state.json'
 $IsResume = $false
 if (Test-Path -LiteralPath $Vault) {
     if (Test-CanResume $Vault) {
         $IsResume = $true
-        Write-Host '  [续跑] 上次没跑完。只补缺的文件，已经在的不覆盖，写到旁边 .new' -ForegroundColor Cyan
+        foreach ($rel in @('.bootstrap-state.json','.obsidian','00-入口','01-关于我','02-日记','03-生活','04-思考','05-项目','06-工具','07-系统','07-系统\01-资产地图','08-归档','09-收件箱','99-附件')) {
+            $probe=Join-Path $Vault $rel
+            if ((Test-Path -LiteralPath $probe) -and ((Get-Item -Force -LiteralPath $probe).Attributes -band [IO.FileAttributes]::ReparsePoint)) {throw '发现链接，停止续跑'}
+        }
+        $originalStateHash=(Get-VaultHash $StateFile)
+        $state=Get-Content -LiteralPath $StateFile -Raw -Encoding UTF8 | ConvertFrom-Json
+        Write-Host '  [续跑] 上次没跑完。只补缺的文件，已经在的不覆盖，保留原件' -ForegroundColor Cyan
     } else {
         Write-Host ''
         Write-Host '  [中止] 这个目录已经存在，而且不是这个脚本上次建的：' -ForegroundColor Red
@@ -275,26 +315,33 @@ foreach ($d in $dirs) {
 }
 Write-Host "[1/5] 骨架已建（$($dirs.Count) 个目录）" -ForegroundColor Green
 
-# 写哨兵：下次中断了能认出这是自己建的
 if (-not $IsResume) {
-    $stateJson = [ordered]@{
-        vault     = $Vault
-        createdAt = (Get-Date -Format 'o')
-        tool      = 'vault-bootstrap v1.1'
-        files     = @(
-            '00-入口\00-入口.md',
-            '07-系统\01-资产地图\全盘目录职责表.md',
-            '08-归档\搭建摘要.txt',
-            '08-归档\搭建摘要-完整版.txt'
-        )
-    } | ConvertTo-Json
-    [System.IO.File]::WriteAllText($StateFile, $stateJson, $utf8NoBom)
+    $state=[ordered]@{
+        product='vault-bootstrap'
+        version='v1.2.0'
+        schema_version=2
+        vault_id=[guid]::NewGuid().ToString()
+        vault=$Vault
+        mode='script'
+        bootstrap_status='in_progress'
+        verification='pending'
+        createdAt=(Get-Date -Format 'o')
+        tool='vault-bootstrap v1.2.0'
+        files=@()
+        managed_files=@()
+    }
+    $stream=[IO.File]::Open($StateFile,'CreateNew','Write','None')
+    try {
+        $bytes=$utf8NoBom.GetBytes(($state | ConvertTo-Json -Depth 5))
+        $stream.Write($bytes,0,$bytes.Length)
+    } finally { $stream.Dispose() }
+    $originalStateHash=(Get-VaultHash $StateFile)
 }
 
 # ---------- 2. 预配置 Obsidian ----------
 $obs = Join-Path $Vault '.obsidian'
 if (Test-Path -LiteralPath $obs) {
-    Write-Host '  [续跑] .obsidian 已存在，配置会写到旁边 .new' -ForegroundColor DarkGray
+    Write-Host '  [续跑] .obsidian 已存在，已有配置保持原样' -ForegroundColor DarkGray
 } else {
     New-Item -ItemType Directory -Force -Path $obs | Out-Null
 }
@@ -342,7 +389,8 @@ $skipped = 0
 $scanTargets = @()
 if ($ScanPaths.Count -gt 0) {
     foreach ($sp in $ScanPaths) {
-        if (Test-Path -LiteralPath $sp) {
+        if (($sp -split '[\\/]') -match $exclude) {continue}
+        if ((Test-Path -LiteralPath $sp) -and -not ((Get-Item -LiteralPath $sp).Attributes -band [IO.FileAttributes]::ReparsePoint)) {
             $lbl = if ($sp -match '^([A-Za-z]):') { $Matches[1].ToUpper() } else { 'DIR' }
             $scanTargets += [pscustomobject]@{ Label = $lbl; Root = $sp; IsUserOnlyC = $false }
         } else {
@@ -368,7 +416,7 @@ if ($ScanPaths.Count -gt 0) {
 foreach ($t in $scanTargets) {
     $subs = @(Get-ChildItem -LiteralPath $t.Root -Directory -Force -Attributes !ReparsePoint -ErrorAction SilentlyContinue |
         Where-Object {
-            $_.Name -notin @('$RECYCLE.BIN', 'System Volume Information', '$Recycle.Bin', 'Recovery') -and
+            $_.Name -notmatch $exclude -and $_.FullName -ne $Vault -and $_.Name -notin @('$RECYCLE.BIN', 'System Volume Information', '$Recycle.Bin', 'Recovery') -and
             -not ($t.IsUserOnlyC -and $_.Name -eq 'AppData')
         })
     Write-Host "  扫描 $($t.Label):（$($subs.Count) 个一级目录）..." -NoNewline
@@ -377,8 +425,7 @@ foreach ($t in $scanTargets) {
     foreach ($item in $subs) {
         $bytes = 0
         try {
-            $sum = (Get-ChildItem -LiteralPath $item.FullName -Recurse -File -Force -Attributes !ReparsePoint -ErrorAction SilentlyContinue |
-                Measure-Object Length -Sum).Sum
+            $sum = Measure-LocalTree $item.FullName
             if ($sum) { $bytes = [int64]$sum }
         } catch {
             $skipped++
@@ -414,7 +461,7 @@ $report = New-Object System.Text.StringBuilder
 [void]$report.AppendLine('')
 [void]$report.AppendLine('# 全盘目录职责表')
 [void]$report.AppendLine('')
-[void]$report.AppendLine('> 自动生成，只读扫描，未改动任何文件。本文件存在本机，保留真实目录名；勿整篇外发。')
+[void]$report.AppendLine('> 自动生成，只读扫描，未改动个人原始资料。本文件存在本机，保留真实目录名；勿整篇外发。')
 [void]$report.AppendLine('> 生成时间：' + $now.ToString('yyyy-MM-dd HH:mm'))
 [void]$report.AppendLine('')
 [void]$report.AppendLine('| 盘 | 目录 | 归类 | 体积 | 最后修改 |')
@@ -445,8 +492,9 @@ $entry = New-Object System.Text.StringBuilder
 [void]$entry.AppendLine('- [x] Stage 1 · 开箱建库与本机盘点')
 [void]$entry.AppendLine('- [ ] Stage 2 · 身份注入（3 句话填实身份卡与事实库）')
 [void]$entry.AppendLine('- [ ] Stage 3 · 写厚第 1 个真实项目（选 1 个活跃项目写成可交接厚档案）')
-[void]$entry.AppendLine('- [ ] Stage 4 · 日常自动循环（前 3 关全勾后自动激活）')
+[void]$entry.AppendLine('- [ ] Stage 4 · 日常自动循环（前三阶段结束后选择记录方式）')
 [void]$entry.AppendLine('')
+[void]$entry.AppendLine('写入模式：谨慎模式。可选日常模式（仅自动追加已核实的普通进度）或手动模式（明确要求才记）。新项目、敏感资料、删除和重构始终先确认。')
 [void]$entry.AppendLine('## L0 · 硬规则（日常只读这六条）')
 [void]$entry.AppendLine('')
 [void]$entry.AppendLine('1. **不碰系统盘** —— 缓存、备份、临时文件、新建项目优先落非系统盘')
@@ -454,7 +502,7 @@ $entry = New-Object System.Text.StringBuilder
 [void]$entry.AppendLine('3. **一个文件一个 H1**，`title` 等于文件名')
 [void]$entry.AppendLine('4. **删之前先 Dry Run** —— 列清单、确认、归档或提交后再操作')
 [void]$entry.AppendLine('5. **隐私分三档** —— 身份/住址/真实目录名出库前先脱敏，密码密钥永不入正文')
-[void]$entry.AppendLine('6. **新东西先进 `09-收件箱`** —— 别硬塞进已有分区，每周花十分钟整理一次')
+[void]$entry.AppendLine('6. **归属不明的内容先放 `09-收件箱`** —— 别硬塞进已有分区，每周花十分钟整理一次')
 [void]$entry.AppendLine('')
 [void]$entry.AppendLine('> 建库时间：' + $now.ToString('yyyy-MM-dd') + ' ｜ 扫描范围：' + $scanLabelText)
 [void]$entry.AppendLine('')
@@ -497,7 +545,7 @@ $entry = New-Object System.Text.StringBuilder
 [void]$entry.AppendLine('')
 [void]$entry.AppendLine('## 这个库是怎么来的')
 [void]$entry.AppendLine('')
-[void]$entry.AppendLine('用 `vault-bootstrap` v1.1 生成（github.com/a1016967486-lang/vault-bootstrap）。')
+[void]$entry.AppendLine('用 `vault-bootstrap` v1.2.0 生成（github.com/a1016967486-lang/vault-bootstrap）。')
 [void]$entry.AppendLine('')
 [void]$entry.AppendLine('## 用久了会长什么样')
 [void]$entry.AppendLine('')
@@ -562,6 +610,15 @@ $fullPath = Join-Path $Vault '08-归档\搭建摘要-完整版.txt'
 Write-Safe $fullPath $fullSb.ToString() | Out-Null
 
 Write-Host ''
+if ($state.schema_version -eq 2) {
+    if ((Get-VaultHash $StateFile) -ne $originalStateHash) {throw '状态已改变，请核实'}
+    $state.managed_files=@($state.managed_files | Where-Object {$_.path -notin $created.path})+@($created)
+    $state.files=@($state.managed_files | ForEach-Object {$_.path} | Sort-Object -Unique)
+    $state.bootstrap_status='completed'
+    $tempState=$StateFile+'.'+[guid]::NewGuid().ToString()+'.tmp'
+    [IO.File]::WriteAllText($tempState,($state | ConvertTo-Json -Depth 5),$utf8NoBom)
+    [IO.File]::Replace($tempState,$StateFile,([NullString]::Value))
+}
 Write-Host '===== 完成 =====' -ForegroundColor Cyan
 Write-Host "库已建在：$Vault"
 Write-Host '打开 00-入口\00-入口.md 就能看见怎么用'

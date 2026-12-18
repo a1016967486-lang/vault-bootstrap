@@ -1,5 +1,5 @@
-﻿# ===== Vault Bootstrap v1.1 · 一键换 AI 交接包 =====
-# 只读读取你的知识库，把「L0 硬规则 + 身份卡 + 指定项目档案」自动脱敏后拼成一段交接上下文，
+﻿# ===== Vault Bootstrap v1.2.0 · 一键换 AI 交接包 =====
+# 只读读取你的知识库，把「L0 硬规则 + 可选身份卡 + 指定项目档案」自动脱敏后拼成一段交接上下文，
 # 直接写入 Windows 剪贴板。切到豆包 / DeepSeek / Kimi / ChatGPT 按 Ctrl+V 即可接着干活。
 # 安全承诺：全程只读，不修改/不改动库里任何文件，不联网，默认自动脱敏敏感信息与本机路径。
 
@@ -7,6 +7,7 @@ param(
     [string]$Vault = '',
     [string]$Project = '',
     [switch]$KeepPaths,
+    [switch]$IncludeIdentity,
     [switch]$NoClipboard,
     [string]$OutFile = '',
     [switch]$NonInteractive
@@ -130,7 +131,7 @@ function Protect-SensitiveText([string]$text, [bool]$maskPaths, [hashtable]$stat
         $result = [regex]::Replace($result, '[A-Za-z0-9._%+-]+@[A-Za-z0-9.-]+\.[A-Za-z]{2,}', '[邮箱已脱敏]')
     }
 
-    # 6. 本机 Windows 绝对路径（如 C:\Users\xxx\... 或 G:\个人创作\...）
+    # 6. 本机 Windows 绝对路径（如 C:\Users\xxx\... 或 D:\作品\...）
     if ($maskPaths) {
         $pathRegex = '[A-Za-z]:\\[^\s`"''<>|\)\],；;，。]+'
         $pathMatches = [regex]::Matches($result, $pathRegex)
@@ -178,8 +179,8 @@ if ([string]::IsNullOrWhiteSpace($Vault)) {
         $Vault = $detected
     } else {
         Write-Host ''
-        Write-Host '===== Vault Bootstrap v1.1 · 一键换 AI 交接包 =====' -ForegroundColor Cyan
-        Write-Host '只读打包 L0 规则 + 身份卡 + 指定项目，自动脱敏后写入剪贴板。' -ForegroundColor DarkGray
+        Write-Host '===== Vault Bootstrap v1.2.0 · 一键换 AI 交接包 =====' -ForegroundColor Cyan
+        Write-Host '只读打包 L0 规则 + 可选身份卡 + 指定项目，自动脱敏后写入剪贴板。' -ForegroundColor DarkGray
         Write-Host ''
         $hint = if ($detected) { "（回车默认使用检测到的库：$detected）" } else { '（如 D:\我的知识库）' }
         while ($true) {
@@ -215,7 +216,7 @@ if (-not [string]::IsNullOrWhiteSpace($Project)) {
 } elseif (-not $NonInteractive) {
     Write-Host ''
     Write-Host '可交接的项目列表：' -ForegroundColor Cyan
-    Write-Host '  [0] 仅交接「L0 规则 + 身份卡 + 项目台账总览」（不挑单个项目）'
+    Write-Host '  [0] 仅交接「L0 规则 + 可选身份卡 + 项目台账总览」（不挑单个项目）'
     for ($i = 0; $i -lt $projects.Count; $i++) {
         $p = $projects[$i]
         Write-Host ("  [{0}] {1,-18} 状态:{2,-6}  {3,5} KB  (改于 {4})" -f ($i + 1), $p.Name, $p.Status, $p.SizeKB, $p.LastWrite)
@@ -276,7 +277,7 @@ if ([string]::IsNullOrWhiteSpace($l0Block)) {
 # 3.2 身份卡（仅读 01-关于我\00-身份卡，绝不触碰 02-凭证 与完整档案）
 $idCardDir = Join-Path $Vault '01-关于我\00-身份卡'
 $idCardFound = $false
-if (Test-Path -LiteralPath $idCardDir) {
+if ($IncludeIdentity -and (Test-Path -LiteralPath $idCardDir)) {
     $idFile = Get-ChildItem -LiteralPath $idCardDir -File -Filter '*.md' -Force -ErrorAction SilentlyContinue | Select-Object -First 1
     if ($idFile) {
         $idRaw = Strip-Frontmatter ([System.IO.File]::ReadAllText($idFile.FullName, [System.Text.Encoding]::UTF8))
@@ -321,8 +322,11 @@ $bundle = $sb.ToString().TrimEnd() + "`n"
 $charCount = $bundle.Length
 $estTokens = [math]::Ceiling($charCount * 0.7)
 
+$bundle = [regex]::Replace($bundle,'(?im)^.*(密码|证件号|密钥|私钥|凭证|api[_ -]?key|password|access[_ -]?token|secret|\[敏感\]).*$','[敏感行已省略]')
+Write-Host '默认不含身份卡，-IncludeIdentity 仅供本人明确选择。仅作项目交接，发送前人工复核路径、私聊和个人信息。'
 # ---------- 4. 输出到剪贴板 / 可选文件 ----------
 if (-not [string]::IsNullOrWhiteSpace($OutFile)) {
+    if (Test-Path -LiteralPath $OutFile) {throw "输出文件已存在，请指定新路径"}
     [System.IO.File]::WriteAllText($OutFile, $bundle, $utf8NoBom)
     Write-Host "已写入文件：$OutFile" -ForegroundColor Cyan
 }
@@ -341,7 +345,7 @@ if (-not $NoClipboard) {
 }
 
 $targetLabel = if ($selectedProject) { "项目「$($selectedProject.Name)」" } else { '项目总览（台账）' }
-Write-Host "打包范围：L0 硬规则 + $(if ($idCardFound) { '身份卡' } else { '无身份卡（未建 01-关于我\00-身份卡）' }) + $targetLabel"
+Write-Host "打包范围：L0 硬规则 + $(if ($idCardFound) { '身份卡' } else { '未包含身份卡' }) + $targetLabel"
 Write-Host "体积估算：$charCount 字符（约 $estTokens token）"
 
 $maskSummary = @()

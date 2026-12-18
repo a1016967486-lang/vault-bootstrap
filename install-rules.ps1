@@ -1,4 +1,4 @@
-﻿# ===== Vault Bootstrap v1.1 · 一键安装写库守则 =====
+﻿# ===== Vault Bootstrap v1.2.0 · 一键安装写库守则 =====
 # 把「L0 硬规则 + 自动写库触发守则」写入你本地 AI 工具的自动加载层（或复制到剪贴板给豆包桌面版），
 # 让 AI 以后每次开新对话自动生效，干完活自觉同步你的知识库。
 # 安全承诺：绝不覆盖已有规则文件（目标已存在时写到旁边 .new），不删改任何旧文件，不联网。
@@ -68,6 +68,7 @@ function Build-RuleBody([string]$vaultPath) {
     [void]$sb.AppendLine('')
     [void]$sb.AppendLine('开新任务前先读 `00-入口\00-入口.md` 第一屏；需要动目录结构或删文件时，再按需读完整规范。')
     [void]$sb.AppendLine('')
+    [void]$sb.AppendLine('先读入口写入模式，默认谨慎模式（逐次确认）。日常模式仅自动追加已核实的常规记录，手动模式仅按明确要求写。所有模式下立项、敏感事实、改规则、删除重构均先确认。长任务同样受此限制。')
     [void]$sb.AppendLine('## 一、L0 六条硬规则（每次对话必守）')
     [void]$sb.AppendLine('')
     [void]$sb.AppendLine('1. **不碰系统盘**：缓存、备份、临时文件、新建项目优先落非系统盘。')
@@ -75,9 +76,9 @@ function Build-RuleBody([string]$vaultPath) {
     [void]$sb.AppendLine('3. **格式底线**：一个文件恰好一个 H1，`frontmatter.title` 等于文件名，`type` 和 `tags` 齐全；目录不混排。')
     [void]$sb.AppendLine('4. **删前先 Dry Run**：删任何笔记或磁盘文件前，必先列清单（路径 / 大小 / 修改时间 / 入链数）、用户确认、归档或提交后再删；绝不删除有入链的笔记。')
     [void]$sb.AppendLine('5. **隐私分三档**：对外输出前必须脱敏真实身份、住址与本机路径；绝不读取或外发 `01-关于我\02-凭证` 及任何密钥文件。')
-    [void]$sb.AppendLine('6. **新东西先进 `09-收件箱`**：判断不了归属时不要硬塞进已有分区。')
+    [void]$sb.AppendLine('6. **归属不明的内容先放 `09-收件箱`**：判断不了归属时不要硬塞进已有分区。')
     [void]$sb.AppendLine('')
-    [void]$sb.AppendLine('## 二、写入触发（做完自动同步，不等催）')
+    [void]$sb.AppendLine('## 二、写入触发（按入口权限分级处理）')
     [void]$sb.AppendLine('')
     [void]$sb.AppendLine('| 发生了 | 写什么 | 落到哪 |')
     [void]$sb.AppendLine('|---|---|---|')
@@ -108,7 +109,7 @@ if ([string]::IsNullOrWhiteSpace($Vault)) {
         $Vault = $detected
     } else {
         Write-Host ''
-        Write-Host '===== Vault Bootstrap v1.1 · 一键安装写库守则 =====' -ForegroundColor Cyan
+        Write-Host '===== Vault Bootstrap v1.2.0 · 一键安装写库守则 =====' -ForegroundColor Cyan
         Write-Host '把写库守则装进 AI 的自动加载层（不覆盖已有文件，存在则写 .new）。' -ForegroundColor DarkGray
         Write-Host ''
         $hint = if ($detected) { "（回车默认：$detected）" } else { '（如 D:\我的知识库）' }

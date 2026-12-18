@@ -1,4 +1,4 @@
-﻿# ===== Vault Bootstrap v1.1 · 一键库体检 =====
+﻿# ===== Vault Bootstrap v1.2.0 · 一键库体检 =====
 # 全程只读扫描本地 Markdown 知识库，检查：
 #   1. 断链（[[...]] 指向不存在的文件）
 #   2. H1 异常（缺少或超过 1 个一级标题）
@@ -51,7 +51,7 @@ if ([string]::IsNullOrWhiteSpace($Vault)) {
         $Vault = $detected
     } else {
         Write-Host ''
-        Write-Host '===== Vault Bootstrap v1.1 · 一键库体检 =====' -ForegroundColor Cyan
+        Write-Host '===== Vault Bootstrap v1.2.0 · 一键库体检 =====' -ForegroundColor Cyan
         Write-Host '只读扫描断链、格式、混排与孤儿笔记，不改动任何文件。' -ForegroundColor DarkGray
         Write-Host ''
         $hint = if ($detected) { "（回车默认：$detected）" } else { '（如 D:\我的知识库）' }
@@ -77,11 +77,15 @@ if ([string]::IsNullOrWhiteSpace($Vault) -or -not (Test-Path -LiteralPath $Vault
 }
 
 # ---------- 2. 收集文件索引（跳过 .git / .obsidian / .trash / 02-凭证） ----------
-$allFiles = @(Get-ChildItem -LiteralPath $Vault -Recurse -File -Force -Attributes !ReparsePoint -ErrorAction SilentlyContinue |
-    Where-Object {
-        $_.FullName -notmatch '\\(\.git|\.obsidian|\.trash)(\\|$)' -and
-        $_.FullName -notmatch '\\02-凭证(\\|$)'
-    })
+function Get-VaultTree([string]$root) {
+    foreach ($node in Get-ChildItem -LiteralPath $root -Force -Attributes !ReparsePoint -ErrorAction Stop) {
+        if ($node.Name -match '^(\.git|\.obsidian|\.trash)$|凭证|保险箱|密码|私密|证件|private|credential|password|secret|keystore') {continue}
+        $node
+        if ($node.PSIsContainer) {Get-VaultTree $node.FullName}
+    }
+}
+$tree=@(Get-VaultTree $Vault)
+$allFiles=@($tree | Where-Object {-not $_.PSIsContainer})
 
 $targetIndex = @{}
 $baseToRels = @{}
@@ -135,6 +139,10 @@ foreach ($mf in $mdFiles) {
     }
 
     if (-not $isTemplate) {
+        if ($fm -match '(?m)^type:[ \t]*项目[ \t]*$') {
+            if ($fm -notmatch '(?m)^status:[ \t]*(进行中|长期|阻塞|搁置|已完成|未知)[ \t]*$') {$metaIssues.Add("$rel（项目 status 缺失或非法）")}
+            if ($fm -match '(?m)^acceptance:' -and $fm -notmatch '(?m)^acceptance:[ \t]*(未测试|技术通过|待验收|部分通过|已验收|未通过|不适用)[ \t]*$') {$metaIssues.Add("$rel（acceptance 非法）")}
+        }
         if ([string]::IsNullOrWhiteSpace($fm)) {
             $metaIssues.Add("$rel（缺少 frontmatter）")
         } else {
@@ -170,7 +178,7 @@ foreach ($mf in $mdFiles) {
         # 去掉行内反引号再扫 wiki 链接，避免把文档示例 `[[文件名]]` 当成真链接
         $cleanLine = [regex]::Replace($line, '`[^`]+`', '')
         foreach ($m in [regex]::Matches($cleanLine, '\[\[([^\]\|#]+?)(?:#[^\]\|]*)?(?:\|[^\]]*)?\]\]')) {
-            $target = $m.Groups[1].Value.Trim()
+            $target = $m.Groups[1].Value.Trim().TrimEnd('\')
             if ([string]::IsNullOrWhiteSpace($target) -or $target -match '\{\{') { continue }
             if (-not $targetIndex.ContainsKey($target)) {
                 $brokenLinks.Add("$rel -> [[$target]]")
@@ -195,11 +203,7 @@ foreach ($mf in $mdFiles) {
 # ---------- 4. 混排层与空目录扫描 ----------
 $mixedDirs = New-Object System.Collections.Generic.List[string]
 $emptyDirs = New-Object System.Collections.Generic.List[string]
-$allDirs = @(Get-ChildItem -LiteralPath $Vault -Recurse -Directory -Force -Attributes !ReparsePoint -ErrorAction SilentlyContinue |
-    Where-Object {
-        $_.FullName -notmatch '\\(\.git|\.obsidian|\.trash|99-附件|02-凭证)(\\|$)'
-    })
-
+$allDirs = @($tree | Where-Object {$_.PSIsContainer -and $_.FullName -notmatch '\\99-附件(\\|$)'})
 foreach ($d in $allDirs) {
     $relDir = $d.FullName.Substring($Vault.Length + 1).Replace('\', '/')
     $childDirs = @(Get-ChildItem -LiteralPath $d.FullName -Directory -Force -ErrorAction SilentlyContinue)
@@ -232,7 +236,7 @@ $sb = New-Object System.Text.StringBuilder
 [void]$sb.AppendLine("| 断链 | $($brokenLinks.Count) | 硬错误 |")
 [void]$sb.AppendLine("| H1 异常（≠1） | $($h1Issues.Count) | 硬错误 |")
 [void]$sb.AppendLine("| title 不一致 | $($titleIssues.Count) | 硬错误 |")
-[void]$sb.AppendLine("| 缺 type/tags | $($metaIssues.Count) | 建议补齐 |")
+[void]$sb.AppendLine("| 元数据与项目状态 | $($metaIssues.Count) | 建议补齐 |")
 [void]$sb.AppendLine("| 目录混排层 | $($mixedDirs.Count) | 结构建议 |")
 [void]$sb.AppendLine("| 孤儿笔记（0 入链） | $($orphans.Count) | 提醒 |")
 [void]$sb.AppendLine("| 空目录 | $($emptyDirs.Count) | 提醒 |")
@@ -249,7 +253,7 @@ function Append-Section($title, $items, [int]$limit = 20) {
 Append-Section '断链' $brokenLinks
 Append-Section 'H1 异常' $h1Issues
 Append-Section 'title 不一致' $titleIssues
-Append-Section '缺 type / tags' $metaIssues
+Append-Section '元数据与项目状态' $metaIssues
 Append-Section '目录混排层' $mixedDirs
 Append-Section '孤儿笔记' $orphans 15
 Append-Section '空目录' $emptyDirs 15
